@@ -25,13 +25,18 @@ async function ffmpeg() { if (process.env.FFMPEG) return process.env.FFMPEG; try
 const isGpu = process.env.GPU_RENDER === '1';
 const browserArgs = () => {
   if (!isGpu) return ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'];
-  const backend = process.env.GPU_BACKEND || 'gl-egl';
-  if (backend === 'vulkan') return ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', '--no-sandbox', '--disable-dev-shm-usage'];
-  if (backend === 'egl') return ['--ignore-gpu-blocklist', '--use-gl=egl', '--no-sandbox', '--disable-dev-shm-usage'];
-  return ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=gl-egl', '--no-sandbox', '--disable-dev-shm-usage'];
+  const backend = process.env.GPU_BACKEND || 'egl';
+  const baseGpu = ['--enable-webgl', '--ignore-gpu-blocklist', '--disable-gpu-sandbox', '--no-sandbox', '--disable-dev-shm-usage'];
+  if (backend === 'vulkan') return ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', ...baseGpu];
+  if (backend === 'gl-egl') return ['--use-gl=angle', '--use-angle=gl-egl', ...baseGpu];
+  if (backend === 'desktop') return ['--use-gl=egl', ...baseGpu];
+  return ['--use-gl=angle', '--use-angle=egl', ...baseGpu];
 };
+const browserChannels = () => isGpu
+  ? [{ channel: 'chromium' }, { channel: 'chrome' }, {}]
+  : [{ channel: 'chrome' }, { channel: 'msedge' }, {}];
 let browser; async function bukaBrowser() {
-  let pw; try { pw = await import('playwright-core'); } catch { throw new Error('Pustaka belum terpasang. Jalankan: npm install'); } const args = browserArgs(); let salah; for (const o of [{ channel: 'chrome' }, { channel: 'msedge' }, {}]) { try { browser = await pw.chromium.launch({ ...o, args }); break; } catch (e) { salah = e; } } if (!browser) throw new Error('Chrome atau Edge tidak ditemukan. Jalankan: npx playwright-core install chromium\n' + salah.message.split('\n')[0]);
+  let pw; try { pw = await import('playwright-core'); } catch { throw new Error('Pustaka belum terpasang. Jalankan: npm install'); } const args = browserArgs(); let salah; for (const o of browserChannels()) { try { browser = await pw.chromium.launch({ ...o, args }); break; } catch (e) { salah = e; } } if (!browser) throw new Error('Chrome atau Edge tidak ditemukan. Jalankan: npx playwright-core install chromium\n' + salah.message.split('\n')[0]);
   return browser;
 }
 async function halaman(perluCerita, cepat = false) {
@@ -127,7 +132,7 @@ async function video(h, cepat = false) {
         if (!pg) {
           const pw = await import('playwright-core');
           const args = browserArgs();
-          for (const o of [{ channel: 'chrome' }, { channel: 'msedge' }, {}]) { try { br = await pw.chromium.launch({ ...o, args }); break; } catch { /* next */ } }
+          for (const o of browserChannels()) { try { br = await pw.chromium.launch({ ...o, args }); break; } catch { /* next */ } }
           pg = await br.newPage();
           await pg.goto(urlH);
           await pg.waitForFunction(() => window.siap || window.galat, null, { timeout: 90000 });
@@ -140,6 +145,17 @@ async function video(h, cepat = false) {
   }
 
   if (pending.length) {
+    const glInfo = await h.evaluate(() => {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (!gl) return { vendor: 'NO_WEBGL', renderer: 'NO_WEBGL' };
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      return {
+        vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+        renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+      };
+    });
+    console.log(`WebGL Active -> Vendor: ${glInfo.vendor} | Renderer: ${glInfo.renderer}`);
     console.log(`Melanjutkan render ${pending.length} segmen tersisa (${segList.length - pending.length}/${segList.length} sudah selesai) dengan ${nProc} worker paralel (${isGpu ? 'GPU WebGL' : 'CPU SwiftShader'})...`);
     await Promise.all(Array.from({ length: Math.min(nProc, pending.length) }, (_, i) => workerLoop(i, i === 0 ? h : null)));
   }
