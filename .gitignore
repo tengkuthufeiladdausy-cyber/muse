@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+**/hasil/.cache_*/
+**/hasil/*.mp4
+**/hasil/*.gif
+**/SIAP_UPLOAD/
+*.log
+.DS_Store
+Thumbs.db
