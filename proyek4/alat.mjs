@@ -25,7 +25,7 @@ async function ffmpeg() { if (process.env.FFMPEG) return process.env.FFMPEG; if 
 const isGpu = process.env.GPU_RENDER === '1';
 const isHeaded = process.env.GPU_HEADED === '1';
 const browserArgs = () => {
-  if (!isGpu) return ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'];
+  if (!isGpu) return ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'];
   const backend = process.env.GPU_BACKEND || 'gl';
   const baseGpu = ['--enable-webgl', '--ignore-gpu-blocklist', '--disable-gpu-sandbox', '--no-sandbox', '--disable-dev-shm-usage'];
   if (backend === 'gl') return ['--use-gl=angle', '--use-angle=gl', ...baseGpu];
