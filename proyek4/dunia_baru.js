@@ -377,18 +377,23 @@ export function buatDuniaBaru(H) {
           pasangSinarVolumetrik(akar, [1.5, 5.4, -12.5], { lebar: 4.8, tinggi: 10.8, warna: '#ffecd0', opasitas: 0.11, miringZ: -0.20, miringX: 0.06 }),
         ];
 
-        // ===== 14 WARGA MAL RESMI (10 DI LANTAI 1 + 4 DI BALKON & MEZANIN LANTAI 2!) =====
+        // ===== 15 WARGA MAL RESMI (DI JALUR KORIDOR BERSIH + 2 NAIK/TURUN ESKALATOR — NOL TEMBUS KOLAM & ESKALATOR!) =====
         resetPenghitungWarga();
         const warga = [];
-        // Lantai 1: Barista Kios Boba, pengunjung di Directory & Boutique, duduk di bangku, & berjalan bawa belanja/kopi
+        // Lantai 1: Barista Kios Boba, pengunjung di Directory & duduk di bangku
         tambahWargaKe(warga, akar, { seed: 501, peran: 'penjual', gender: 'cewek', ekspresi: 'senang' }, [3.35, 0.06, -2.55], -16, { mode: 'penjual', fasa: 0.4 });
         tambahWargaKe(warga, akar, { seed: 502, peran: 'umum', gender: 'cowok', ekspresi: 'penasaran' }, [-3.05, 0, -0.55], 175, { mode: 'ngobrol', fasa: 1.0 });
         tambahWargaKe(warga, akar, { seed: 503, peran: 'duduk', gender: 'cewek', bawaan: 'hp', ekspresi: 'senang' }, [-3.05, 0, -4.47], 16, { mode: 'duduk', yKursi: 0.40, lihatHP: true, fasa: 0.5 });
         tambahWargaKe(warga, akar, { seed: 504, peran: 'duduk', gender: 'cowok', bawaan: 'kopi', ekspresi: 'tenang' }, [3.05, 0, -8.27], -16, { mode: 'duduk', yKursi: 0.40, fasa: 1.8 });
-        tambahWargaKe(warga, akar, { seed: 505, peran: 'umum', gender: 'cewek', bawaan: 'belanja', ekspresi: 'senang' }, [-0.75, 0, -2.6], 0, { mode: 'jalan', sumbu: 'z', awal: -2.6, batasA: -11.5, batasB: 4.5, kec: 1.18, fasa: 0.2 });
-        tambahWargaKe(warga, akar, { seed: 506, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [1.55, 0, -8.2], 180, { mode: 'jalan', sumbu: 'z', awal: -8.2, batasA: 4.2, batasB: -11.5, kec: -1.24, fasa: 1.4 });
-        tambahWargaKe(warga, akar, { seed: 507, peran: 'umum', gender: 'cewek', bawaan: 'kopi', ekspresi: 'senang' }, [0.55, 0, -9.4], 0, { mode: 'jalan', sumbu: 'z', awal: -9.4, batasA: -14.0, batasB: 2.0, kec: 1.12, pegangKopi: true, fasa: 2.2 });
-        tambahWargaKe(warga, akar, { seed: 508, peran: 'umum', gender: 'cowok', ekspresi: 'senang' }, [2.05, 0, -0.8], -45, { mode: 'ngobrol', fasa: 2.9 });
+        // 2 Penumpang Eskalator Sungguhan: kiri NAIK (x=-1.08), kanan TURUN (x=+1.08) — kaki menapak mulus di atas tangga!
+        tambahWargaKe(warga, akar, { seed: 505, peran: 'umum', gender: 'cewek', bawaan: 'belanja', ekspresi: 'senang' }, [-1.08, 0.08, -10.8], 180, { mode: 'eskalator', zAwal: -10.8, zAkhir: -17.2, yAwal: 0.12, yAkhir: 4.14, awalU: 0.25, kec: 0.72, fasa: 0.2 });
+        tambahWargaKe(warga, akar, { seed: 507, peran: 'umum', gender: 'cewek', bawaan: 'kopi', ekspresi: 'senang' }, [1.08, 4.14, -17.2], 0, { mode: 'eskalator', zAwal: -17.2, zAkhir: -10.8, yAwal: 4.14, yAkhir: 0.12, awalU: 0.35, kec: 0.72, pegangKopi: true, fasa: 2.2 });
+        // Pejalan kaki HANYA di koridor lebar kiri (x=-4.65), kanan (x=+4.75), & promenade depan (z=+3.2) -> 100% BEBAS KOLAM & ESKALATOR!
+        tambahWargaKe(warga, akar, { seed: 506, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [-4.65, 0, -8.0], 180, { mode: 'jalan', sumbu: 'z', awal: -8.0, batasA: 3.2, batasB: -14.8, kec: -1.18, fasa: 1.4 });
+        tambahWargaKe(warga, akar, { seed: 515, peran: 'umum', gender: 'cewek', bawaan: 'belanja', ekspresi: 'senang' }, [4.75, 0, -11.5], 0, { mode: 'jalan', sumbu: 'z', awal: -11.5, batasA: -14.8, batasB: 3.2, kec: 1.15, fasa: 0.9 });
+        tambahWargaKe(warga, akar, { seed: 516, peran: 'umum', gender: 'cowok', ekspresi: 'senang' }, [-2.8, 0, 3.35], 90, { mode: 'jalan', sumbu: 'x', awal: -2.8, batasA: -4.6, batasB: 4.6, kec: 1.12, fasa: 2.1 });
+        // Pengunjung santai di dekat Kios Boba & Boutique (posisi aman bebas rintangan)
+        tambahWargaKe(warga, akar, { seed: 508, peran: 'umum', gender: 'cowok', ekspresi: 'senang' }, [1.95, 0, -0.8], -45, { mode: 'ngobrol', fasa: 2.9 });
         tambahWargaKe(warga, akar, { seed: 513, peran: 'umum', gender: 'cewek', bawaan: 'kopi', ekspresi: 'senang' }, [2.15, 0, 1.35], 70, { mode: 'ngobrol', pegangKopi: true, fasa: 1.3 });
         tambahWargaKe(warga, akar, { seed: 514, peran: 'umum', gender: 'cewek', bawaan: 'belanja', ekspresi: 'senang' }, [-2.35, 0, 1.85], -65, { mode: 'ngobrol', fasa: 0.7 });
         // Lantai 2 (y = 4.14): 2 pengunjung jalan di balkon kiri/kanan + 2 di jembatan mezanin atas eskalator!

@@ -4,6 +4,7 @@ node_modules
 **/hasil/*.mp4
 **/hasil/*.gif
 **/SIAP_UPLOAD/
+**/suara_mentah/
 *.log
 .DS_Store
 Thumbs.db

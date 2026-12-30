@@ -368,6 +368,23 @@ export function gerakWarga(daftar, T) {
         tanganKanan: [58, -8, -18, 70],
         tanganKiri: [46, -6, 16, 56],
       }, T);
+    } else if (mode === 'eskalator') {
+      // Berdiri rapi di atas anak tangga eskalator yang bergerak naik/turun mulus (NOL TEMBUS!)
+      const dz = (it.zAkhir ?? -17.2) - (it.zAwal ?? -10.8);
+      const dy = (it.yAkhir ?? 4.14) - (it.yAwal ?? 0.08);
+      const panjang = Math.max(0.1, Math.hypot(dz, dy));
+      const kec = it.kec || 0.72;
+      const u = (((it.awalU ?? 0) + (T * kec) / panjang) % 1 + 1) % 1;
+      const z = (it.zAwal ?? -10.8) + dz * u;
+      const y = (it.yAwal ?? 0.08) + dy * u;
+      tokoh.atur({
+        pos: [it.pos[0], y, z],
+        arah: it.arahDeg,
+        toleh: Math.sin(T * 0.9 + fasa) * 10,
+        ekspresi,
+        tanganKanan: it.pegangKopi ? [48, 8, -10, 44] : [10, 14, 0, 14],
+        tanganKiri: [10, 14, 0, 14],
+      }, T);
     }
   }
 }

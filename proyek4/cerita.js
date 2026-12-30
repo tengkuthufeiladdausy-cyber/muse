@@ -3,7 +3,10 @@
 // ATURAN CERITA: Feil & Cindy TIDAK dipertemukan di tempat yang sama di Part 01 — seluruh interaksi melalui HP & Panel Chat 3D + SFX chat lengkap!
 import { ganti, halus, jalanKe, urut } from './mesin/gerak.js';
 
-const masukLembut = (t) => 1 - halus(t, 0, 0.28);
+const masukPeta = (t) => 1 - halus(t, 0, 0.35);
+const keluarPeta = (t, dur = 4) => halus(t, Math.max(0, dur - 0.35), dur);
+const transisiPeta = (t, dur = 4) => Math.max(masukPeta(t), keluarPeta(t, dur));
+const transisiAkhir = (t, dur = 6) => Math.max(masukPeta(t), halus(t, Math.max(0, dur - 0.85), dur));
 const goyangToleh = (t, pusat = 0, amp = 9, kec = 1.15) => pusat + Math.sin(t * kec) * amp;
 
 const resetHP = (tokoh) => {
@@ -19,7 +22,7 @@ export const CERITA = {
     inti: 'Pesan sederhana membawa kenyamanan, kedekatan, dan harapan baru lewat obrolan jarak jauh—tanpa Feil tahu betapa besar arti Cindy dan liku perjalanan yang menanti mereka.',
     dariPengalaman: 'Nuansa hangat nostalgia awal jatuh cinta lewat chat yang pelan-pelan tumbuh, dibalut rasa penasaran tentang takdir di part berikutnya.',
   },
-  musik: { file: 'bgm_part01.mp3', volume: 0.17 },
+  musik: { file: 'bgm_part01.mp3', volume: 0.15 },
   warnaTeks: {
     narator: '#ffffff',
     feil: '#d6ecff',
@@ -48,8 +51,11 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
-      efek: [{ file: 'sfx_ketik_laptop.mp3', pada: 0.3, volume: 0.28 }],
-      gelap: masukLembut,
+      efek: [
+        { file: 'sfx_kota_sore.mp3', pada: 0.0, volume: 0.09 },
+        { file: 'sfx_ketik_laptop.mp3', pada: 0.3, volume: 0.28 },
+      ],
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '01_narator',
@@ -73,8 +79,8 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
-      efek: [{ file: 'sfx_kota_sore.mp3', pada: 0.0, volume: 0.22 }],
-      gelap: masukLembut,
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.16 }],
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '02_narator',
@@ -116,8 +122,8 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
-      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.24 }],
-      gelap: masukLembut,
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.20 }],
+      gelap: masukPeta,
       dialog: [{
         siapa: 'narator',
         suara: '03_narator',
@@ -151,7 +157,7 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
-      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.20 }],
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.18 }],
       dialog: [{
         siapa: 'narator',
         suara: '04_narator',
@@ -185,6 +191,7 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.16 }],
       dialog: [{
         siapa: 'temanFeil',
         suara: '05_teman',
@@ -210,6 +217,7 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.16 }],
       dur: 3.1,
       dialog: [{
         siapa: 'narator',
@@ -236,6 +244,7 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.16 }],
       dur: 3.1,
       dialog: [{
         siapa: 'feil',
@@ -263,6 +272,7 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.16 }],
       dialog: [{
         siapa: 'temanFeil',
         suara: '08_teman',
@@ -288,6 +298,8 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.16 }],
+      gelap: keluarPeta,
       dialog: [{
         siapa: 'feil',
         suara: '09_feil',
@@ -326,8 +338,11 @@ export const CERITA = {
         },
       }),
       gerak: (_t, { tokoh }) => { resetHP(tokoh); },
-      efek: [{ file: 'sfx_tawa_teman.mp3', pada: 0.2, volume: 0.22 }],
-      gelap: masukLembut,
+      efek: [
+        { file: 'sfx_kota_sore.mp3', pada: 0.0, volume: 0.15 },
+        { file: 'sfx_tawa_teman.mp3', pada: 0.2, volume: 0.24 },
+      ],
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '10_narator',
@@ -357,8 +372,8 @@ export const CERITA = {
         resetHP(tokoh);
         if (tokoh.feil?.bagian?.hp) tokoh.feil.bagian.hp.visible = true;
       },
-      efek: [{ file: 'sfx_kota_sore.mp3', pada: 0.0, volume: 0.22 }],
-      gelap: masukLembut,
+      efek: [{ file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.20 }],
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '11_narator',
@@ -389,10 +404,10 @@ export const CERITA = {
         if (tokoh.feil?.bagian?.hp) tokoh.feil.bagian.hp.visible = true;
       },
       efek: [
-        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.18 },
-        { file: 'sfx_ketik_hp.mp3', pada: 2.2, volume: 0.58 },
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.16 },
+        { file: 'sfx_ketik_hp.mp3', pada: 2.2, volume: 0.55 },
       ],
-      gelap: masukLembut,
+      gelap: masukPeta,
       dialog: [{
         siapa: 'narator',
         suara: '12_narator',
@@ -433,9 +448,11 @@ export const CERITA = {
         );
       },
       efek: [
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.16 },
         { file: 'sfx_ketik_hp.mp3', pada: 0.1, volume: 0.55 },
         { file: 'sfx_kirim_chat.mp3', pada: 1.5, volume: 0.65 },
       ],
+      gelap: keluarPeta,
       dialog: [{
         siapa: 'narator',
         suara: '13_narator',
@@ -476,11 +493,12 @@ export const CERITA = {
         );
       },
       efek: [
-        { file: 'sfx_notif_chat.mp3', pada: 0.25, volume: 0.65 },
-        { file: 'sfx_ketik_hp.mp3', pada: 2.6, volume: 0.55 },
-        { file: 'sfx_kirim_chat.mp3', pada: 4.5, volume: 0.62 },
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.15 },
+        { file: 'sfx_notif_chat.mp3', pada: 0.25, volume: 0.62 },
+        { file: 'sfx_ketik_hp.mp3', pada: 2.6, volume: 0.52 },
+        { file: 'sfx_kirim_chat.mp3', pada: 4.5, volume: 0.60 },
       ],
-      gelap: masukLembut,
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '14a_narator',
@@ -517,9 +535,11 @@ export const CERITA = {
         ]);
       },
       efek: [
-        { file: 'sfx_notif_chat.mp3', pada: 0.3, volume: 0.65 },
-        { file: 'sfx_kirim_chat.mp3', pada: 3.1, volume: 0.60 },
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.15 },
+        { file: 'sfx_notif_chat.mp3', pada: 0.3, volume: 0.62 },
+        { file: 'sfx_kirim_chat.mp3', pada: 3.1, volume: 0.58 },
       ],
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '14b_narator',
@@ -552,13 +572,13 @@ export const CERITA = {
         if (tokoh.cindy?.bagian?.hp) tokoh.cindy.bagian.hp.visible = true;
       },
       efek: [
-        { file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.20 },
-        { file: 'sfx_notif_chat.mp3', pada: 1.0, volume: 0.65 },
-        { file: 'sfx_ketik_hp.mp3', pada: 3.2, volume: 0.55 },
-        { file: 'sfx_kirim_chat.mp3', pada: 5.8, volume: 0.62 },
-        { file: 'sfx_notif_chat.mp3', pada: 8.6, volume: 0.65 },
+        { file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.18 },
+        { file: 'sfx_notif_chat.mp3', pada: 1.0, volume: 0.62 },
+        { file: 'sfx_ketik_hp.mp3', pada: 3.2, volume: 0.52 },
+        { file: 'sfx_kirim_chat.mp3', pada: 5.8, volume: 0.60 },
+        { file: 'sfx_notif_chat.mp3', pada: 8.6, volume: 0.62 },
       ],
-      gelap: masukLembut,
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '15_narator',
@@ -590,10 +610,11 @@ export const CERITA = {
         if (tokoh.feil?.bagian?.hp) tokoh.feil.bagian.hp.visible = true;
       },
       efek: [
-        { file: 'sfx_notif_chat.mp3', pada: 2.5, volume: 0.68 },
-        { file: 'sfx_ketik_hp.mp3', pada: 3.6, volume: 0.55 },
+        { file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.14 },
+        { file: 'sfx_notif_chat.mp3', pada: 2.5, volume: 0.64 },
+        { file: 'sfx_ketik_hp.mp3', pada: 3.6, volume: 0.52 },
       ],
-      gelap: masukLembut,
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '16_narator',
@@ -629,7 +650,11 @@ export const CERITA = {
           { dari: 'kanan', teks: ['Baru aja kok! Kamu', 'juga jangan begadang ya'], jam: '20:46 ✓✓' },
         ]);
       },
-      efek: [{ file: 'sfx_notif_chat.mp3', pada: 0.25, volume: 0.68 }],
+      efek: [
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.14 },
+        { file: 'sfx_notif_chat.mp3', pada: 0.25, volume: 0.64 },
+      ],
+      gelap: transisiPeta,
       dur: 3.1,
       dialog: [{
         siapa: 'narator',
@@ -674,10 +699,11 @@ export const CERITA = {
         );
       },
       efek: [
-        { file: 'sfx_ketik_hp.mp3', pada: 2.2, volume: 0.55 },
-        { file: 'sfx_kirim_chat.mp3', pada: 4.8, volume: 0.68 },
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.14 },
+        { file: 'sfx_ketik_hp.mp3', pada: 2.2, volume: 0.52 },
+        { file: 'sfx_kirim_chat.mp3', pada: 4.8, volume: 0.64 },
       ],
-      gelap: masukLembut,
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '18_narator',
@@ -714,9 +740,11 @@ export const CERITA = {
         ]);
       },
       efek: [
-        { file: 'sfx_notif_chat.mp3', pada: 0.15, volume: 0.65 },
-        { file: 'sfx_kirim_chat.mp3', pada: 1.15, volume: 0.68 },
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.14 },
+        { file: 'sfx_notif_chat.mp3', pada: 0.15, volume: 0.62 },
+        { file: 'sfx_kirim_chat.mp3', pada: 1.15, volume: 0.64 },
       ],
+      gelap: transisiPeta,
       dur: 3.1,
       dialog: [{
         siapa: 'narator',
@@ -747,12 +775,12 @@ export const CERITA = {
         if (t >= 4.8 && tokoh.feil?.bagian?.hp) tokoh.feil.bagian.hp.visible = true;
       },
       efek: [
-        { file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.24 },
-        { file: 'sfx_notif_chat.mp3', pada: 5.0, volume: 0.65 },
-        { file: 'sfx_ketik_hp.mp3', pada: 7.2, volume: 0.52 },
-        { file: 'sfx_kirim_chat.mp3', pada: 10.2, volume: 0.62 },
+        { file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.22 },
+        { file: 'sfx_notif_chat.mp3', pada: 5.0, volume: 0.62 },
+        { file: 'sfx_ketik_hp.mp3', pada: 7.2, volume: 0.50 },
+        { file: 'sfx_kirim_chat.mp3', pada: 10.2, volume: 0.60 },
       ],
-      gelap: masukLembut,
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '20_narator',
@@ -782,8 +810,11 @@ export const CERITA = {
         resetHP(tokoh);
         if (tokoh.cindy?.bagian?.hp) tokoh.cindy.bagian.hp.visible = true;
       },
-      efek: [{ file: 'sfx_notif_chat.mp3', pada: 1.4, volume: 0.58 }],
-      gelap: masukLembut,
+      efek: [
+        { file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.10 },
+        { file: 'sfx_notif_chat.mp3', pada: 1.4, volume: 0.58 },
+      ],
+      gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
         suara: '21_narator',
@@ -814,8 +845,8 @@ export const CERITA = {
         resetHP(tokoh);
         if (tokoh.feil?.bagian?.hp) tokoh.feil.bagian.hp.visible = true;
       },
-      efek: [{ file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.26 }],
-      gelap: masukLembut,
+      efek: [{ file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.22 }],
+      gelap: transisiAkhir,
       dialog: [{
         siapa: 'narator',
         suara: '22_narator',
