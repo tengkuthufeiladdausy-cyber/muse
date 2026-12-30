@@ -1123,29 +1123,35 @@ export const CERITA = {
 
     // ==================== BABAK 7: PERJALANAN TENGAH MALAM — GRABCAR, BANDARA & PESAWAT ====================
 
-    // SHOT 27: GrabCar tengah malam di Komplek Cibinong!
+    // SHOT 27: GrabCar tengah malam di Komplek Cibinong (jalur aspal z=3.15, Feil terlihat penuh di trotoar lalu masuk & mobil melaju!)
     {
       nama: 'GrabCar Tengah Malam ke Bandara',
       dunia: 'komplekCibinong',
       cahaya: 'malam',
-      kamera: { dari: [2.45, 1.58, 3.65], lihat: [-0.15, 1.02, 0.05], dariAkhir: [1.55, 1.52, 3.45], lihatAkhir: [-0.45, 1.02, 0.05], fov: 46 },
+      kamera: { dari: [-1.65, 1.82, 8.35], lihat: [0.15, 1.12, 2.05], dariAkhir: [0.95, 1.82, 8.55], lihatAkhir: [2.75, 1.12, 2.65], fov: 50 },
       tokoh: (t) => ({
-        feil: {
-          ...jalanKe(t, 0.3, 4.8, [1.45, 0, 1.15], [0.15, 0, 0.55]),
-          arah: -62,
-          toleh: goyangToleh(t, 15, 7, 1.2),
-          ekspresi: t < 5 ? 'tenang' : 'penasaran',
-          tanganKanan: 'pegang',
-          tanganKiri: 'turun',
-        },
+        feil: t < 5.6
+          ? {
+              ...jalanKe(t, 0.3, 5.1, [-0.55, 0, 1.52], [0.78, 0, 1.98], 62),
+              toleh: goyangToleh(t, -6, 7, 1.2),
+              ekspresi: t < 3.5 ? 'tenang' : 'penasaran',
+              tanganKanan: 'pegang',
+              tanganKiri: 'turun',
+            }
+          : {
+              pos: [2.95, 0, 3.15],
+              tampil: false,
+            },
       }),
       gerak: (t, { dunia, tokoh }) => {
-        aturAlat(tokoh, { hpFeil: true });
+        aturAlat(tokoh, { hpFeil: t < 5.6 });
         if (dunia.warga) dunia.warga.forEach((w) => { w.tokoh.akar.visible = false; });
+        if (dunia.koperCibinong) dunia.koperCibinong.visible = false;
         if (dunia.grabCar) {
           dunia.grabCar.visible = true;
-          dunia.grabCar.position.set(t > 5.8 ? -0.6 - (t - 5.8) * 1.9 : -0.6, 0, -0.35);
-          dunia.grabCar.rotation.y = -Math.PI / 2;
+          dunia.grabCar.rotation.y = 0;
+          const uLaju = halus(t, 5.9, 9.2);
+          dunia.grabCar.position.set(2.95 + uLaju * 3.8, 0, 3.15);
         }
       },
       gelap: transisiPeta,
@@ -1153,8 +1159,8 @@ export const CERITA = {
         { siapa: 'narator', suara: 'n21a_grabcar_tiket', jeda: 0.35, teks: 'Feil memesan GrabCar menuju bandara. Tanpa banyak pertimbangan lagi, dia membeli tiket pesawat menuju Manado.' },
       ],
       efek: [
-        { file: 'sfx_mobil_grab.mp3', pada: 0.5, volume: 0.45 },
         { file: 'sfx_langkah_kaki.mp3', pada: 0.6, volume: 0.35 },
+        { file: 'sfx_mobil_grab.mp3', pada: 5.7, volume: 0.50 },
       ],
     },
 
