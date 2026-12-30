@@ -1,0 +1,649 @@
+{
+ "bgm_part05": {
+  "nama": "bgm_part05.mp3",
+  "detik": 630.05,
+  "ubah": 1798625474114
+ },
+ "c01_belumtidur": {
+  "nama": "c01_belumtidur.mp3",
+  "detik": 1.78,
+  "ubah": 1798625097388,
+  "teks": "Kamu belum tidur?"
+ },
+ "c02_temenin": {
+  "nama": "c02_temenin.mp3",
+  "detik": 3.19,
+  "ubah": 1798625097668,
+  "teks": "Belum ngantuk. Temenin aku dulu."
+ },
+ "c03_bolehkerja": {
+  "nama": "c03_bolehkerja.mp3",
+  "detik": 2.74,
+  "ubah": 1798625097900,
+  "teks": "Feil, aku boleh kerja lagi nggak?"
+ },
+ "c04_bantuortu": {
+  "nama": "c04_bantuortu.mp3",
+  "detik": 5.15,
+  "ubah": 1798625098264,
+  "teks": "Aku pengin bantu orang tua. Nggak enak juga kalau terus-terusan di rumah."
+ },
+ "c05_kesibukan": {
+  "nama": "c05_kesibukan.mp3",
+  "detik": 3.13,
+  "ubah": 1798625098516,
+  "teks": "Iya. Aku juga pengin punya kesibukan."
+ },
+ "c06_masihditoko": {
+  "nama": "c06_masihditoko.mp3",
+  "detik": 1.44,
+  "ubah": 1798625098660,
+  "teks": "Masih di toko."
+ },
+ "c07_belumkerja": {
+  "nama": "c07_belumkerja.mp3",
+  "detik": 2.43,
+  "ubah": 1798625098860,
+  "teks": "Belum. Masih ada kerjaan."
+ },
+ "c08_iya": {
+  "nama": "c08_iya.mp3",
+  "detik": 1.02,
+  "ubah": 1798625098996,
+  "teks": "Iya."
+ },
+ "c09_lihatnanti": {
+  "nama": "c09_lihatnanti.mp3",
+  "detik": 3.5,
+  "ubah": 1798625099296,
+  "teks": "Lihat nanti. Aku capek kalau pulang kerja."
+ },
+ "c10_pengin": {
+  "nama": "c10_pengin.mp3",
+  "detik": 2.53,
+  "ubah": 1798625099504,
+  "teks": "Feil, aku pengin sesuatu."
+ },
+ "c11_ini": {
+  "nama": "c11_ini.mp3",
+  "detik": 0.97,
+  "ubah": 1798625099648,
+  "teks": "Ini…"
+ },
+ "c12_namanyakerja": {
+  "nama": "c12_namanyakerja.mp3",
+  "detik": 1.8,
+  "ubah": 1798625099820,
+  "teks": "Ya namanya juga kerja."
+ },
+ "c13_harusgimana": {
+  "nama": "c13_harusgimana.mp3",
+  "detik": 3.66,
+  "ubah": 1798625100124,
+  "teks": "Terus aku harus gimana? Aku juga punya kerjaan."
+ },
+ "c14_belum": {
+  "nama": "c14_belum.mp3",
+  "detik": 1.1,
+  "ubah": 1798625100272,
+  "teks": "Belum."
+ },
+ "c15_kenapasih": {
+  "nama": "c15_kenapasih.mp3",
+  "detik": 2.06,
+  "ubah": 1798625100464,
+  "teks": "Iya, Feil. Kenapa sih?"
+ },
+ "c16_banyaknanya": {
+  "nama": "c16_banyaknanya.mp3",
+  "detik": 2.98,
+  "ubah": 1798625100692,
+  "teks": "Kamu tuh akhir-akhir ini banyak banget nanyanya."
+ },
+ "c17_jagadiri": {
+  "nama": "c17_jagadiri.mp3",
+  "detik": 1.99,
+  "ubah": 1798625100872,
+  "teks": "Aku bisa jaga diri sendiri."
+ },
+ "c18_capek": {
+  "nama": "c18_capek.mp3",
+  "detik": 1.72,
+  "ubah": 1798625101040,
+  "teks": "Aku udah capek, Feil."
+ },
+ "c19_gakmaulanjut": {
+  "nama": "c19_gakmaulanjut.mp3",
+  "detik": 2.06,
+  "ubah": 1798625101216,
+  "teks": "Aku udah bilang nggak mau lanjut."
+ },
+ "c20_iya_putus": {
+  "nama": "c20_iya_putus.mp3",
+  "detik": 0.99,
+  "ubah": 1798625101352,
+  "teks": "Iya."
+ },
+ "c21_kenapadatan": {
+  "nama": "c21_kenapadatan.mp3",
+  "detik": 1.62,
+  "ubah": 1798625101516,
+  "teks": "Kenapa kamu datang?"
+ },
+ "c22_jauhjauh": {
+  "nama": "c22_jauhjauh.mp3",
+  "detik": 1.88,
+  "ubah": 1798625101680,
+  "teks": "Kenapa harus datang jauh-jauh?"
+ },
+ "f01_belum": {
+  "nama": "f01_belum.mp3",
+  "detik": 3.84,
+  "ubah": 1798625089784,
+  "teks": "Belum. Kamu sendiri kenapa belum tidur?"
+ },
+ "f02_sini": {
+  "nama": "f02_sini.mp3",
+  "detik": 3.45,
+  "ubah": 1798625090052,
+  "teks": "Ya udah, sini. Mau cerita apa hari ini?"
+ },
+ "f03_kerjadimana": {
+  "nama": "f03_kerjadimana.mp3",
+  "detik": 3.03,
+  "ubah": 1798625090304,
+  "teks": "Kerja? Emangnya kamu mau kerja di mana?"
+ },
+ "f04_yakin": {
+  "nama": "f04_yakin.mp3",
+  "detik": 2.25,
+  "ubah": 1798625090488,
+  "teks": "Memang kamu udah yakin mau kerja lagi?"
+ },
+ "f05_gaklarang": {
+  "nama": "f05_gaklarang.mp3",
+  "detik": 6.79,
+  "ubah": 1798625090904,
+  "teks": "Ya udah, kalau memang itu yang kamu mau, aku nggak larang. Yang penting kamu nyaman sama pekerjaannya."
+ },
+ "f06_lagiapa": {
+  "nama": "f06_lagiapa.mp3",
+  "detik": 1.2,
+  "ubah": 1798625091048,
+  "teks": "Kamu lagi apa?"
+ },
+ "f07_belumpul": {
+  "nama": "f07_belumpul.mp3",
+  "detik": 2.38,
+  "ubah": 1798625091236,
+  "teks": "Belum pulang? Udah malam."
+ },
+ "f08_janganlupa": {
+  "nama": "f08_janganlupa.mp3",
+  "detik": 2.85,
+  "ubah": 1798625091440,
+  "teks": "Oh, ya udah. Jangan lupa makan."
+ },
+ "f09_nantimalam": {
+  "nama": "f09_nantimalam.mp3",
+  "detik": 1.7,
+  "ubah": 1798625091604,
+  "teks": "Nanti malam kita teleponan, ya?"
+ },
+ "f10_istirahat": {
+  "nama": "f10_istirahat.mp3",
+  "detik": 3.16,
+  "ubah": 1798625091872,
+  "teks": "Ya udah, kalau capek istirahat aja."
+ },
+ "f11_apa": {
+  "nama": "f11_apa.mp3",
+  "detik": 1.99,
+  "ubah": 1798625092044,
+  "teks": "Apa? Coba kasih tahu."
+ },
+ "f12_usahain": {
+  "nama": "f12_usahain.mp3",
+  "detik": 2.38,
+  "ubah": 1798625092244,
+  "teks": "Ya udah, nanti aku usahain, ya."
+ },
+ "f13_sibuk": {
+  "nama": "f13_sibuk.mp3",
+  "detik": 2.74,
+  "ubah": 1798625092500,
+  "teks": "Akhir-akhir ini kamu sibuk banget, ya?"
+ },
+ "f14_jarangngobrol": {
+  "nama": "f14_jarangngobrol.mp3",
+  "detik": 4.05,
+  "ubah": 1798625092796,
+  "teks": "Aku ngerti kamu kerja. Cuma sekarang kita jadi jarang ngobrol."
+ },
+ "f15_punyawaktu": {
+  "nama": "f15_punyawaktu.mp3",
+  "detik": 5.64,
+  "ubah": 1798625093172,
+  "teks": "Aku nggak nyuruh kamu berhenti kerja. Aku cuma pengin kita tetap punya waktu buat satu sama lain."
+ },
+ "f16_belumpul2": {
+  "nama": "f16_belumpul2.mp3",
+  "detik": 1.54,
+  "ubah": 1798625093352,
+  "teks": "Kamu belum pulang juga?"
+ },
+ "f17_masihkerjaan": {
+  "nama": "f17_masihkerjaan.mp3",
+  "detik": 1.52,
+  "ubah": 1798625093516,
+  "teks": "Memangnya masih ada kerjaan?"
+ },
+ "f18_cumananya": {
+  "nama": "f18_cumananya.mp3",
+  "detik": 2.38,
+  "ubah": 1798625093708,
+  "teks": "Nggak apa-apa. Aku cuma nanya."
+ },
+ "f19_khawatir": {
+  "nama": "f19_khawatir.mp3",
+  "detik": 1.57,
+  "ubah": 1798625093876,
+  "teks": "Aku cuma khawatir."
+ },
+ "f20_kenapabegini": {
+  "nama": "f20_kenapabegini.mp3",
+  "detik": 4.23,
+  "ubah": 1798625094224,
+  "teks": "Kenapa sekarang jadi begini? Kita kan masih bisa bicarain semuanya."
+ },
+ "f21_perbaiki": {
+  "nama": "f21_perbaiki.mp3",
+  "detik": 4.23,
+  "ubah": 1798625094560,
+  "teks": "Kalau ada yang salah dari aku, bilang. Kita perbaiki sama-sama."
+ },
+ "f22_selesaiin": {
+  "nama": "f22_selesaiin.mp3",
+  "detik": 2.66,
+  "ubah": 1798625094784,
+  "teks": "Jadi kamu benar-benar mau selesaiin semuanya?"
+ },
+ "f23_kakbingung": {
+  "nama": "f23_kakbingung.mp3",
+  "detik": 5.07,
+  "ubah": 1798625095160,
+  "teks": "Kak, aku bingung harus gimana lagi. Sekarang Cindy susah banget diajak ngomong."
+ },
+ "f24_kakcoba": {
+  "nama": "f24_kakcoba.mp3",
+  "detik": 5.09,
+  "ubah": 1798625095552,
+  "teks": "Aku udah coba, Kak. Tapi setiap aku ajak ngomong baik-baik, ujung-ujungnya malah berantem."
+ },
+ "f25_kakpertahanin": {
+  "nama": "f25_kakpertahanin.mp3",
+  "detik": 2.9,
+  "ubah": 1798625095784,
+  "teks": "Aku sebenarnya masih mau pertahanin hubungan ini, Kak."
+ },
+ "f26_cindyngobrol": {
+  "nama": "f26_cindyngobrol.mp3",
+  "detik": 2.53,
+  "ubah": 1798625095980,
+  "teks": "Cindy, kita bisa ngobrol sebentar nggak?"
+ },
+ "f27_gimanalagi": {
+  "nama": "f27_gimanalagi.mp3",
+  "detik": 2.38,
+  "ubah": 1798625096184,
+  "teks": "Gue harus gimana lagi sebenarnya…"
+ },
+ "f28_samperin": {
+  "nama": "f28_samperin.mp3",
+  "detik": 2.98,
+  "ubah": 1798625096412,
+  "teks": "Oke gue harus samperin dia, Gue berangkat aja sekarang."
+ },
+ "f29_dipesawat": {
+  "nama": "f29_dipesawat.mp3",
+  "detik": 3.16,
+  "ubah": 1798625096684,
+  "teks": "Kak, Feil udah di pesawat. Feil mau ke Manado."
+ },
+ "f30_penginketemu": {
+  "nama": "f30_penginketemu.mp3",
+  "detik": 2.72,
+  "ubah": 1798625096892,
+  "teks": "Aku pengin ketemu kamu. Kita perlu ngomong."
+ },
+ "f31_ngobrollangsung": {
+  "nama": "f31_ngobrollangsung.mp3",
+  "detik": 3.94,
+  "ubah": 1798625097192,
+  "teks": "Aku cuma pengin kita ngobrol langsung. Banyak hal yang belum selesai."
+ },
+ "n01_ldr_awal": {
+  "nama": "n01_ldr_awal.mp3",
+  "detik": 14.42,
+  "ubah": 1798625066906,
+  "teks": "Setelah Cindy kembali ke Manado, Feil dan Cindy harus kembali menjalani hubungan jarak jauh. Meskipun terpisah kota, pada awalnya keduanya masih berusaha menjaga hubungan seperti saat masih bersama di Cibinong."
+ },
+ "n02_tiap_malam": {
+  "nama": "n02_tiap_malam.mp3",
+  "detik": 10.06,
+  "ubah": 1798625067662,
+  "teks": "Hampir setiap malam mereka menghabiskan waktu lewat telepon dan video call. Bahkan, tidak jarang keduanya tertidur dengan panggilan yang masih tersambung."
+ },
+ "n03_kerja_lagi": {
+  "nama": "n03_kerja_lagi.mp3",
+  "detik": 10.5,
+  "ubah": 1798625068270,
+  "teks": "Hari-hari mereka masih dipenuhi percakapan sederhana seperti itu. Sampai suatu ketika, Cindy mulai membicarakan keinginannya untuk kembali bekerja."
+ },
+ "n04_toko_retail": {
+  "nama": "n04_toko_retail.mp3",
+  "detik": 15.7,
+  "ubah": 1798625069122,
+  "teks": "Beberapa waktu kemudian, Cindy mulai bekerja di sebuah toko retail. Awalnya, Feil tidak terlalu mempermasalahkan kesibukan baru Cindy. Mereka masih berkomunikasi seperti biasanya, meskipun waktu luang Cindy mulai berkurang."
+ },
+ "n05_perubahan": {
+  "nama": "n05_perubahan.mp3",
+  "detik": 4.23,
+  "ubah": 1798625069482,
+  "teks": "Namun, perlahan-lahan Feil mulai merasakan perubahan."
+ },
+ "n06_semakin_singkat": {
+  "nama": "n06_semakin_singkat.mp3",
+  "detik": 8.05,
+  "ubah": 1798625070026,
+  "teks": "Percakapan yang sebelumnya bisa berlangsung lama kini semakin singkat. Waktu untuk menelepon juga semakin sulit ditemukan."
+ },
+ "n07_tetap_perhatian": {
+  "nama": "n07_tetap_perhatian.mp3",
+  "detik": 13.64,
+  "ubah": 1798625071042,
+  "teks": "Meskipun begitu, Feil tetap berusaha memberikan perhatian seperti sebelumnya. Kalau Cindy menginginkan sesuatu, Feil sebisa mungkin tetap berusaha membelikannya meskipun mereka sudah terpisah jarak."
+ },
+ "n08_rencana_besar": {
+  "nama": "n08_rencana_besar.mp3",
+  "detik": 9.12,
+  "ubah": 1798625071610,
+  "teks": "Di sisi lain, Feil juga mulai memperhatikan pengeluaran. Ada rencana besar yang sedang dia persiapkan untuk masa depan mereka berdua."
+ },
+ "n09_menyisihkan": {
+  "nama": "n09_menyisihkan.mp3",
+  "detik": 10.27,
+  "ubah": 1798625072262,
+  "teks": "Feil sebenarnya masih ingin memenuhi keinginan Cindy. Namun, dia juga harus mulai menyisihkan uang untuk kehidupan yang sudah mereka rencanakan bersama."
+ },
+ "n10a_keuangan": {
+  "nama": "n10a_keuangan.mp3",
+  "detik": 5.93,
+  "ubah": 1798625072842,
+  "teks": "Sayangnya, perubahan cara Feil mengatur keuangan tidak selalu bisa dipahami Cindy."
+ },
+ "n10b_sibuk_positif": {
+  "nama": "n10b_sibuk_positif.mp3",
+  "detik": 14.5,
+  "ubah": 1798625073722,
+  "teks": "Waktu terus berjalan. Kesibukan Cindy semakin sering menjadi alasan sulitnya mereka berkomunikasi. Feil mulai merasa ada sesuatu yang berubah, tetapi dia masih berusaha berpikir positif."
+ },
+ "n11_bertengkar_malam": {
+  "nama": "n11_bertengkar_malam.mp3",
+  "detik": 13.56,
+  "ubah": 1798625074526,
+  "teks": "Namun, percakapan seperti itu justru semakin sering berujung pertengkaran. Cindy semakin sering pulang larut malam dan mengatakan masih berada di toko. Pesan Feil juga semakin sering dibalas terlambat."
+ },
+ "n12_kecurigaan": {
+  "nama": "n12_kecurigaan.mp3",
+  "detik": 11.28,
+  "ubah": 1798625075242,
+  "teks": "Kecurigaan mulai muncul di pikiran Feil. Dia merasa ada sesuatu yang tidak beres, tetapi belum memiliki bukti untuk memastikan apa yang sebenarnya terjadi."
+ },
+ "n13a_diblokir": {
+  "nama": "n13a_diblokir.mp3",
+  "detik": 7.92,
+  "ubah": 1798625075751,
+  "teks": "Pertengkaran mereka pun semakin sering. Bahkan, nomor Feil beberapa kali diblokir dan dibuka kembali oleh Cindy."
+ },
+ "n13b_menolak_kembali": {
+  "nama": "n13b_menolak_kembali.mp3",
+  "detik": 10.68,
+  "ubah": 1798625076423,
+  "teks": "Sebelumnya mereka memang pernah bertengkar hingga sempat berpisah. Namun, kali ini terasa berbeda karena Cindy benar-benar menolak untuk kembali bersama Feil."
+ },
+ "n14_terpukul_editor": {
+  "nama": "n14_terpukul_editor.mp3",
+  "detik": 11.28,
+  "ubah": 1798625077059,
+  "teks": "Penolakan itu membuat Feil terpukul. Bahkan ketika sedang bekerja sebagai editor video dan moderator live, pikirannya tetap dipenuhi masalah hubungan mereka."
+ },
+ "n15a_kak_vero": {
+  "nama": "n15a_kak_vero.mp3",
+  "detik": 14.26,
+  "ubah": 1798625077859,
+  "teks": "Di tengah keadaan tersebut, Feil beberapa kali mencari tempat untuk bercerita. Salah satu orang yang paling sering mendengarkan keluh kesahnya adalah Kak Vero, salah satu dari delapan saudara Cindy."
+ },
+ "n15b_vero_dekat": {
+  "nama": "n15b_vero_dekat.mp3",
+  "detik": 9.95,
+  "ubah": 1798625078479,
+  "teks": "Kak Vero cukup dekat dengan Feil. Selama hubungan mereka berlangsung, Feil memang sering menceritakan masalah yang sedang dihadapinya bersama Cindy."
+ },
+ "n16a_nasihat_tenang": {
+  "nama": "n16a_nasihat_tenang.mp3",
+  "detik": 10.4,
+  "ubah": 1798625079139,
+  "teks": "Nasihat Kak Vero beberapa kali membuat Feil sedikit lebih tenang. Namun, malam itu pikirannya benar-benar sudah tidak karuan."
+ },
+ "n16b_jam9_komputer": {
+  "nama": "n16b_jam9_komputer.mp3",
+  "detik": 9.56,
+  "ubah": 1798625079791,
+  "teks": "Sekitar pukul sembilan malam, setelah live selesai dan seluruh pekerjaannya beres, Feil hanya duduk terdiam di depan komputernya."
+ },
+ "n17_hubungi_lagi": {
+  "nama": "n17_hubungi_lagi.mp3",
+  "detik": 3.66,
+  "ubah": 1798625080071,
+  "teks": "Dia mencoba menghubungi Cindy sekali lagi."
+ },
+ "n18_baca_pesan_lama": {
+  "nama": "n18_baca_pesan_lama.mp3",
+  "detik": 14.03,
+  "ubah": 1798625080923,
+  "teks": "Tidak ada jawaban yang sesuai harapannya. Feil kembali membuka percakapan mereka, membaca beberapa pesan lama, lalu menghela napas panjang."
+ },
+ "n19a_tertutup": {
+  "nama": "n19a_tertutup.mp3",
+  "detik": 16.51,
+  "ubah": 1798625081839,
+  "teks": "Selama ini Feil bukanlah orang yang terbiasa bepergian jauh sendirian. Dia termasuk pribadi yang tertutup, jarang bersosialisasi, lebih nyaman menghabiskan waktu di rumah, dan tidak terbiasa pergi ke tempat yang belum dikenalnya."
+ },
+ "n19b_tak_terbayang": {
+  "nama": "n19b_tak_terbayang.mp3",
+  "detik": 7.58,
+  "ubah": 1798625082371,
+  "teks": "Bahkan, perjalanan keluar kota seorang diri bukan sesuatu yang pernah terbayangkan akan dilakukannya."
+ },
+ "n20a_satu_hal": {
+  "nama": "n20a_satu_hal.mp3",
+  "detik": 8.67,
+  "ubah": 1798625083043,
+  "teks": "Namun, malam itu pikirannya tertuju pada satu hal: dia tidak ingin kehilangan Cindy begitu saja."
+ },
+ "n20b_ambil_tas": {
+  "nama": "n20b_ambil_tas.mp3",
+  "detik": 9.01,
+  "ubah": 1798625083667,
+  "teks": "Feil akhirnya mengambil keputusan. Dia berdiri, mengambil tas, lalu mulai memasukkan beberapa pakaian ke dalamnya."
+ },
+ "n21a_grabcar_tiket": {
+  "nama": "n21a_grabcar_tiket.mp3",
+  "detik": 8.49,
+  "ubah": 1798625084203,
+  "teks": "Feil memesan GrabCar menuju bandara. Tanpa banyak pertimbangan lagi, dia membeli tiket pesawat menuju Manado."
+ },
+ "n21b_berani_sendiri": {
+  "nama": "n21b_berani_sendiri.mp3",
+  "detik": 17.11,
+  "ubah": 1798625085179,
+  "teks": "Malam itu, seseorang yang biasanya lebih memilih diam di rumah justru memberanikan diri melakukan perjalanan jauh sendirian. Bukan karena terbiasa bepergian, melainkan karena masih ingin mempertahankan hubungan yang berarti baginya."
+ },
+ "n22_dalam_pesawat": {
+  "nama": "n22_dalam_pesawat.mp3",
+  "detik": 5.54,
+  "ubah": 1798625085575,
+  "teks": "Setelah berada di dalam pesawat, Feil kembali mengirim pesan kepada Kak Vero."
+ },
+ "n23_vero_kabari": {
+  "nama": "n23_vero_kabari.mp3",
+  "detik": 6.82,
+  "ubah": 1798625086135,
+  "teks": "Setelah menerima pesan tersebut, Kak Vero kemudian menyampaikan kabar kedatangan Feil kepada Cindy."
+ },
+ "n24a_mendarat": {
+  "nama": "n24a_mendarat.mp3",
+  "detik": 9.69,
+  "ubah": 1798625086711,
+  "teks": "Beberapa jam kemudian, pesawat yang ditumpangi Feil akhirnya mendarat di Manado, sekitar pukul lima sampai enam pagi waktu setempat."
+ },
+ "n24b_injak_manado": {
+  "nama": "n24b_injak_manado.mp3",
+  "detik": 12.85,
+  "ubah": 1798625087455,
+  "teks": "Untuk pertama kalinya, Feil menginjakkan kaki di kota tempat Cindy tinggal. Tidak lama setelah tiba, ponselnya berbunyi. Sebuah pesan dari Cindy masuk."
+ },
+ "n25_baca_respon": {
+  "nama": "n25_baca_respon.mp3",
+  "detik": 10,
+  "ubah": 1798625088067,
+  "teks": "Feil membaca pesan itu. Setelah perjalanan jauh yang baru saja ditempuhnya, akhirnya dia mendapatkan respons langsung dari Cindy."
+ },
+ "n26a_pagi_harapan": {
+  "nama": "n26a_pagi_harapan.mp3",
+  "detik": 12.33,
+  "ubah": 1798625088744,
+  "teks": "Pagi itu, Feil sudah berada di Manado. Dia datang dengan harapan masih bisa memperbaiki hubungan mereka, sementara Cindy masih mempertanyakan keputusannya untuk datang."
+ },
+ "n26b_awal_manado": {
+  "nama": "n26b_awal_manado.mp3",
+  "detik": 13.09,
+  "ubah": 1798625089476,
+  "teks": "Perjalanan yang begitu jauh itu akhirnya membawa Feil ke hadapan kenyataan yang belum tentu sesuai harapannya. Dan pagi itu, perjalanan Feil di Manado baru saja dimulai."
+ },
+ "sfx_angin_puncak": {
+  "nama": "sfx_angin_puncak.mp3",
+  "detik": 9.02,
+  "ubah": 1798624602442
+ },
+ "sfx_arcade_timezone": {
+  "nama": "sfx_arcade_timezone.mp3",
+  "detik": 8.04,
+  "ubah": 1798624602450
+ },
+ "sfx_bandara": {
+  "nama": "sfx_bandara.mp3",
+  "detik": 10.03,
+  "ubah": 1798624602454
+ },
+ "sfx_gerbang_buka": {
+  "nama": "sfx_gerbang_buka.mp3",
+  "detik": 1.63,
+  "ubah": 1798624602458
+ },
+ "sfx_kafe_hangat": {
+  "nama": "sfx_kafe_hangat.mp3",
+  "detik": 9.53,
+  "ubah": 1798624602461
+ },
+ "sfx_ketik_hp": {
+  "nama": "sfx_ketik_hp.mp3",
+  "detik": 2.43,
+  "ubah": 1798624602462
+ },
+ "sfx_kirim_chat": {
+  "nama": "sfx_kirim_chat.mp3",
+  "detik": 0.5,
+  "ubah": 1798624602466
+ },
+ "sfx_kopi_serah": {
+  "nama": "sfx_kopi_serah.mp3",
+  "detik": 0.94,
+  "ubah": 1798624602467
+ },
+ "sfx_kota_sore": {
+  "nama": "sfx_kota_sore.mp3",
+  "detik": 6.53,
+  "ubah": 1798624602468
+ },
+ "sfx_langkah_kaki": {
+  "nama": "sfx_langkah_kaki.mp3",
+  "detik": 3.24,
+  "ubah": 1798624602470
+ },
+ "sfx_lonceng_gereja": {
+  "nama": "sfx_lonceng_gereja.mp3",
+  "detik": 5.54,
+  "ubah": 1798624602472
+ },
+ "sfx_malam_tenang": {
+  "nama": "sfx_malam_tenang.mp3",
+  "detik": 6.53,
+  "ubah": 1798624602474
+ },
+ "sfx_mobil_grab": {
+  "nama": "sfx_mobil_grab.mp3",
+  "detik": 5.54,
+  "ubah": 1798624602475
+ },
+ "sfx_notif_chat": {
+  "nama": "sfx_notif_chat.mp3",
+  "detik": 0.78,
+  "ubah": 1798624602477
+ },
+ "sfx_panggilan_vc": {
+  "nama": "sfx_panggilan_vc.mp3",
+  "detik": 1.63,
+  "ubah": 1798624602478
+ },
+ "sfx_pesawat_kabin": {
+  "nama": "sfx_pesawat_kabin.mp3",
+  "detik": 12.04,
+  "ubah": 1798625474470
+ },
+ "sfx_taman_senja": {
+  "nama": "sfx_taman_senja.mp3",
+  "detik": 9.04,
+  "ubah": 1798624602480
+ },
+ "sfx_tegang_halus": {
+  "nama": "sfx_tegang_halus.mp3",
+  "detik": 4.55,
+  "ubah": 1798624602483
+ },
+ "v01_tenang": {
+  "nama": "v01_tenang.mp3",
+  "detik": 4.88,
+  "ubah": 1798625102001,
+  "teks": "Ya kamu coba tenang dulu, Feil. Jangan semuanya dipikirin sekaligus."
+ },
+ "v02_masalah": {
+  "nama": "v02_masalah.mp3",
+  "detik": 7.08,
+  "ubah": 1798625102445,
+  "teks": "Namanya hubungan pasti ada masalah. Tapi jangan sampai kamu mengambil keputusan karena lagi emosi."
+ },
+ "v03_pikirkan": {
+  "nama": "v03_pikirkan.mp3",
+  "detik": 7.68,
+  "ubah": 1798625102881,
+  "teks": "Kalau memang masih mau, coba pikirkan baik-baik langkah kamu. Jangan sampai kamu malah menyakiti diri sendiri."
+ },
+ "v04_hatihati": {
+  "nama": "v04_hatihati.mp3",
+  "detik": 3.45,
+  "ubah": 1798625103157,
+  "teks": "Ya ampun, Feil. Hati-hati, ya."
+ }
+}
