@@ -1,0 +1,582 @@
+// 6 DUNIA BARU KHUSUS PART 03 "HARI-HARI DI CIBINONG" (proyek6):
+// 1. restoranSolaria     — Restoran Keluarga Solaria di Mal (papan SOLARIA ungu-krem, booth makan, piring nasi goreng & es teh)
+// 2. arenaTimezone       — Arena Bermain Timezone Neon (mesin capit kaca isi boneka, basket arcade, balap, lampu neon)
+// 3. puncakBogor         — Puncak Pass Bogor (perkebunan teh hijau berundak, kabut gunung, dek kayu pandang, warung teh hangat)
+// 4. gerejaCibinong      — Gereja Cibinong (fasad gereja hangat, menara & salib emas menyala, kaca patri, tangga batu, bangku halaman teduh)
+// 5. kamarCindy          — Kamar Tidur Cindy Malam Hari (pastel hangat, lampu tidur, salib kecil dinding — untuk Split-Screen Video Call!)
+// 6. bandaraKeberangkatan — Terminal Keberangkatan Bandara ke Manado (jendela kaca besar + pesawat 3D di luar, papan MANADO MDC, koper roda animasi)
+import * as THREE from './mesin/lib/three.module.js';
+import { buatWargaKota, gerakWarga, resetPenghitungWarga } from './warga.js';
+import {
+  terapkanPBR, terapkanSSS, pasangRefleksiLantai,
+  bahanKacaRefraksi, pasangSinarVolumetrik, gerakSinarVolumetrik,
+} from './efek.js';
+
+export function buatDuniaPart3(helpers) {
+  const { buatTekstur, pasangPohonRimbun, pasangKanstin, pasangMobilKota, pasangKendaraan2 } = helpers;
+  const _bagian = {};
+
+  const tambahWargaKe = (daftar, akar, opsi, pos, arahDeg, cfg) => {
+    const { tokoh, ekspresi } = buatWargaKota(opsi);
+    akar.add(tokoh.akar);
+    const item = { tokoh, ekspresi, pos, arahDeg, ...cfg };
+    daftar.push(item);
+    return item;
+  };
+
+  return {
+    // ==================== 1. RESTORAN SOLARIA (MAKAN BERSAMA DI MAL) ====================
+    restoranSolaria: {
+      cahaya: ['dalam', 'siang'],
+      kamera: { dari: [0.0, 1.72, 4.15], lihat: [0.0, 1.05, -0.4], fov: 46 },
+      berdiri: [0, 0, 1.5],
+      bangun: ({ akar, pasang, gambarDi, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        // Lantai keramik krem hangat + dinding restoran modern krem & aksen ungu khas Solaria
+        terapkanPBR(pasang(akar, [14, 0.2, 12], '#f4ede2', [0, -0.1, -1.0], { sudut: 0, garis: false, peta: tex.keramik }), 'keramik', { normalScale: 0.35, roughness: 0.38 });
+        terapkanPBR(pasang(akar, [14, 4.4, 0.2], '#faf3e8', [0, 2.2, -5.2], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.3 });
+        terapkanPBR(pasang(akar, [0.2, 4.4, 12], '#f4eadc', [-6.8, 2.2, -1.0], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.3 });
+        terapkanPBR(pasang(akar, [0.2, 4.4, 12], '#f4eadc', [6.8, 2.2, -1.0], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.3 });
+        pasang(akar, [14, 0.2, 12], '#f7f1e7', [0, 4.35, -1.0], { sudut: 0, garis: false });
+
+        // Panel lis kayu bawah & pita aksen ungu elegan di dinding belakang
+        terapkanPBR(pasang(akar, [13.6, 1.15, 0.12], '#ffffff', [0, 0.58, -5.06], { sudut: 0, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
+        pasang(akar, [13.6, 0.55, 0.08], '#5e3578', [0, 3.65, -5.05], { sudut: 0, garis: false });
+
+        // Papan Nama Besar "SOLARIA · Family Restaurant"
+        pasang(akar, [4.6, 1.08, 0.12], '#492560', [0, 3.12, -4.96], { sudut: 0.05 });
+        gambarDi(akar, [4.42, 0.92], (c, w, h) => {
+          c.fillStyle = '#5b2e78'; c.fillRect(0, 0, w, h);
+          c.strokeStyle = '#f2d08a'; c.lineWidth = 10; c.strokeRect(12, 12, w - 24, h - 24);
+          c.fillStyle = '#ffffff'; c.font = 'bold 104px Georgia, serif'; c.textAlign = 'center';
+          c.fillText('SOLARIA', w / 2, h * 0.56);
+          c.fillStyle = '#f7d996'; c.font = 'bold 34px Arial';
+          c.fillText('FAMILY RESTAURANT', w / 2, h * 0.84);
+        }, [0, 3.12, -4.88]);
+
+        // Meja Kasir & Menu Dinding di belakang
+        terapkanPBR(pasang(akar, [4.2, 1.02, 0.85], '#ffffff', [-2.6, 0.51, -4.35], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.4 });
+        pasang(akar, [4.3, 0.08, 0.92], '#efe6da', [-2.6, 1.05, -4.35], { sudut: 0.02 });
+        // Papan Menu Makanan di kanan belakang
+        gambarDi(akar, [2.2, 1.15], (c, w, h) => {
+          c.fillStyle = '#33243b'; c.fillRect(0, 0, w, h);
+          c.fillStyle = '#f5d288'; c.font = 'bold 40px Arial'; c.textAlign = 'center';
+          c.fillText('MENU FAVORIT', w / 2, 54);
+          c.fillStyle = '#fff5ea'; c.font = '32px Arial'; c.textAlign = 'left';
+          c.fillText('• Nasi Goreng Spesial', 36, 114);
+          c.fillText('• Kwitiau Siram Sapi', 36, 162);
+          c.fillText('• Chicken Cordon Bleu', 36, 210);
+          c.fillText('• Es Teh Manis Jumbo', 36, 258);
+        }, [2.8, 2.25, -4.98]);
+
+        // Lampu gantung hangat di atas meja makan
+        for (const lx of [-2.2, 0, 2.2]) {
+          pasang(akar, [0.03, 1.1, 0.03], '#3d3430', [lx, 3.75, -0.35], { sudut: 0, garis: false });
+          pasang(akar, [0.46, 0.24, 0.46], '#e8b976', [lx, 3.16, -0.35], { bentuk: 'silinder', sudut: 0.25 });
+          pasang(akar, [0.22, 0.16, 0.22], '#fff4cc', [lx, 3.04, -0.35], { bentuk: 'bulat', sudut: 0.9, sinar: true, garis: false });
+        }
+
+        // ===== MEJA MAKAN UTAMA FEIL & CINDY (x = 0, z = -0.35) =====
+        // Permukaan meja y = 0.74, tinggi kursi y = 0.42 (dudukan bersih 0.44m, menghadap ke meja!)
+        terapkanPBR(pasang(akar, [1.26, 0.08, 0.86], '#ffffff', [0, 0.72, -0.35], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+        pasang(akar, [0.14, 0.68, 0.14], '#3d3840', [0, 0.34, -0.35], { bentuk: 'silinder', sudut: 0.2 });
+        pasang(akar, [0.64, 0.05, 0.50], '#3d3840', [0, 0.03, -0.35], { sudut: 0.1 });
+
+        // 2 Piring Nasi Goreng Spesial + Telur Mata Sapi + 2 Gelas Es Teh Manis di atas meja!
+        for (const px of [-0.34, 0.34]) {
+          pasang(akar, [0.30, 0.03, 0.30], '#ffffff', [px, 0.78, -0.35], { bentuk: 'silinder', sudut: 0.3, garis: false });
+          pasang(akar, [0.22, 0.05, 0.22], '#d49a52', [px, 0.81, -0.35], { bentuk: 'bulat', sudut: 0.8, garis: false }); // nasi goreng
+          pasang(akar, [0.09, 0.02, 0.09], '#fffcf2', [px + 0.03, 0.84, -0.34], { bentuk: 'silinder', sudut: 0.4, garis: false }); // putih telur
+          pasang(akar, [0.045, 0.025, 0.045], '#f5a824', [px + 0.03, 0.85, -0.34], { bentuk: 'bulat', sudut: 0.9, garis: false }); // kuning telur
+          // Gelas Es Teh Manis + Sedotan
+          pasang(akar, [0.085, 0.16, 0.085], '#b8682c', [px * 0.75, 0.84, -0.10], { bentuk: 'silinder', sudut: 0.25 });
+          pasang(akar, [0.012, 0.22, 0.012], '#f5f5f5', [px * 0.75 + 0.02, 0.90, -0.10], { bentuk: 'silinder', sudut: 0.1, garis: false });
+        }
+        // Kotak tisu & botol sambal di tengah meja
+        pasang(akar, [0.16, 0.09, 0.10], '#6c3e8c', [0, 0.80, -0.58], { sudut: 0.08 });
+        pasang(akar, [0.05, 0.14, 0.05], '#c9382b', [0.12, 0.83, -0.58], { bentuk: 'silinder', sudut: 0.25, garis: false });
+
+        // 2 Sofa Booth Ungu-Krem Kiri & Kanan menghadap meja (seat top y = 0.42, x = -0.96 & +0.96)
+        for (const [sx, dir] of [[-0.96, -1], [0.96, 1]]) {
+          pasang(akar, [0.46, 0.10, 0.88], '#6a3e85', [sx, 0.37, -0.35], { sudut: 0.06 }); // dudukan
+          pasang(akar, [0.12, 0.66, 0.88], '#5b3275', [sx + dir * 0.20, 0.68, -0.35], { sudut: 0.06 }); // sandaran
+          pasang(akar, [0.40, 0.32, 0.82], '#3f3247', [sx, 0.16, -0.35], { sudut: 0.02 }); // kaki sofa
+        }
+
+        // Meja makan latar belakang kiri & kanan + pot tanaman hias
+        for (const mx of [-3.3, 3.3]) {
+          terapkanPBR(pasang(akar, [1.15, 0.08, 0.80], '#ffffff', [mx, 0.72, -2.55], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+          pasang(akar, [0.12, 0.68, 0.12], '#3d3840', [mx, 0.34, -2.55], { bentuk: 'silinder', sudut: 0.2 });
+          for (const dx of [-0.82, 0.82]) {
+            pasang(akar, [0.42, 0.10, 0.74], '#6a3e85', [mx + dx, 0.37, -2.55], { sudut: 0.05 });
+            pasang(akar, [0.36, 0.32, 0.68], '#3f3247', [mx + dx, 0.16, -2.55], { sudut: 0.02 });
+          }
+        }
+        for (const px of [-4.9, 4.9]) {
+          pasang(akar, [0.46, 0.42, 0.46], '#c98863', [px, 0.21, -3.9], { bentuk: 'silinder', sudut: 0.2 });
+          terapkanSSS(pasang(akar, [0.76, 0.72, 0.76], '#4d874a', [px, 0.76, -3.9], { bentuk: 'bulat', sudut: 0.85 }), { warnaSSS: '#9bd462', intensitas: 0.22 });
+        }
+
+        // 3 Pengunjung latar di Solaria (duduk rapi di meja belakang!)
+        resetPenghitungWarga();
+        const warga = [];
+        tambahWargaKe(warga, akar, { seed: 3101, peran: 'duduk', gender: 'cowok', ekspresi: 'senang' }, [-4.12, 0, -2.55], 90, { mode: 'duduk', yKursi: 0.42, fasa: 0.3 });
+        tambahWargaKe(warga, akar, { seed: 3102, peran: 'duduk', gender: 'cewek', ekspresi: 'senang' }, [-2.48, 0, -2.55], -90, { mode: 'duduk', yKursi: 0.42, fasa: 1.2 });
+        tambahWargaKe(warga, akar, { seed: 3103, peran: 'duduk', gender: 'cewek', ekspresi: 'tenang' }, [2.48, 0, -2.55], 90, { mode: 'duduk', yKursi: 0.42, fasa: 2.1 });
+        gerakWarga(warga, 0);
+
+        const bagian = { warga };
+        _bagian.restoranSolaria = bagian;
+        return bagian;
+      },
+      gerak(T) {
+        const b = _bagian.restoranSolaria;
+        if (b) gerakWarga(b.warga, T);
+      },
+    },
+
+    // ==================== 2. ARENA TIMEZONE (ARCADE NEON DI MAL) ====================
+    arenaTimezone: {
+      cahaya: ['arcade', 'malam'],
+      kamera: { dari: [0.0, 1.72, 4.75], lihat: [0.0, 1.25, -1.2], fov: 48 },
+      berdiri: [0, 0, 1.2],
+      bangun: ({ akar, pasang, gambarDi }) => {
+        // Lantai arcade gelap beraksen neon magenta & cyan + dinding indigo gelap
+        pasang(akar, [15, 0.2, 13], '#1c1d30', [0, -0.1, -1.2], { sudut: 0, garis: false });
+        pasangRefleksiLantai(akar, [14, 12], [0, 0.005, -1.2], { warna: '#2d2b52', opasitas: 0.26 });
+        pasang(akar, [15, 4.8, 0.2], '#18192b', [0, 2.4, -5.8], { sudut: 0, garis: false });
+        pasang(akar, [0.2, 4.8, 13], '#1b1d32', [-7.2, 2.4, -1.2], { sudut: 0, garis: false });
+        pasang(akar, [0.2, 4.8, 13], '#1b1d32', [7.2, 2.4, -1.2], { sudut: 0, garis: false });
+        pasang(akar, [15, 0.2, 13], '#141524', [0, 4.7, -1.2], { sudut: 0, garis: false });
+
+        // Strip neon bercahaya di lantai & langit-langit
+        const stripNeon = [];
+        for (const [nx, col] of [[-2.6, '#38e8ff'], [2.6, '#ff4fc3']]) {
+          stripNeon.push(pasang(akar, [0.08, 0.02, 10.5], col, [nx, 0.015, -1.0], { sudut: 0, sinar: true, garis: false }));
+          stripNeon.push(pasang(akar, [0.10, 0.10, 10.5], col, [nx, 4.48, -1.0], { sudut: 0, sinar: true, garis: false }));
+        }
+
+        // Papan Marquee Neon Besar "TIMEZONE"
+        pasang(akar, [5.4, 1.18, 0.18], '#2b1b59', [0, 3.62, -5.58], { sudut: 0.05 });
+        gambarDi(akar, [5.22, 1.0], (c, w, h) => {
+          const gr = c.createLinearGradient(0, 0, w, 0);
+          gr.addColorStop(0, '#1f2366'); gr.addColorStop(0.5, '#591b7a'); gr.addColorStop(1, '#1f2366');
+          c.fillStyle = gr; c.fillRect(0, 0, w, h);
+          c.strokeStyle = '#38f2ff'; c.lineWidth = 14; c.strokeRect(12, 12, w - 24, h - 24);
+          c.fillStyle = '#ffe552'; c.font = '900 112px Arial'; c.textAlign = 'center';
+          c.fillText('TIMEZONE', w / 2, h * 0.58);
+          c.fillStyle = '#6cf7ff'; c.font = 'bold 36px Arial';
+          c.fillText('PLAY  ·  WIN  ·  FUN', w / 2, h * 0.86);
+        }, [0, 3.62, -5.47]);
+
+        // ===== 3 MESIN CAPIT BONEKA (CLAW MACHINES) DI KIRI BELAKANG (z = -3.4) =====
+        const warnaMesin = ['#ff5ca8', '#36c9ff', '#ffb838'];
+        const warnaBoneka = ['#ffd6e0', '#fff0a6', '#b8f2e6', '#d8b4fe', '#fca5a5'];
+        for (let i = 0; i < 3; i++) {
+          const mx = -2.45 + i * 1.15;
+          pasang(akar, [0.96, 0.88, 0.88], warnaMesin[i], [mx, 0.44, -3.55], { sudut: 0.04 }); // badan bawah
+          pasang(akar, [0.96, 0.28, 0.88], warnaMesin[i], [mx, 2.08, -3.55], { sudut: 0.04 }); // topi atas
+          pasang(akar, [0.84, 0.14, 0.05], '#fff5cc', [mx, 2.08, -3.09], { sudut: 0.05, sinar: true, garis: false }); // lampu marquee
+          // 4 pilar sudut etalase kaca + isi boneka warna-warni!
+          for (const [cx, cz] of [[-0.44, -0.40], [0.44, -0.40], [-0.44, 0.40], [0.44, 0.40]]) {
+            pasang(akar, [0.07, 1.08, 0.07], '#eef4ff', [mx + cx, 1.42, -3.55 + cz], { sudut: 0 });
+          }
+          const kc = pasang(akar, [0.84, 1.04, 0.03], '#d8f4ff', [mx, 1.42, -3.14], { sudut: 0, garis: false, bayang: false });
+          kc.material = bahanKacaRefraksi('#d8f4ff', 0.22);
+          // Boneka-boneka lucu di dalam mesin capit
+          for (let b = 0; b < 5; b++) {
+            pasang(akar, [0.22, 0.22, 0.22], warnaBoneka[(b + i) % warnaBoneka.length], [mx - 0.25 + (b % 3) * 0.24, 1.00 + Math.floor(b / 3) * 0.18, -3.45 - (b % 2) * 0.20], { bentuk: 'bulat', sudut: 0.9, garis: false });
+          }
+          // Joystick & tombol merah
+          pasang(akar, [0.04, 0.12, 0.04], '#222630', [mx - 0.15, 0.92, -3.05], { sudut: 0 });
+          pasang(akar, [0.09, 0.09, 0.09], '#ff385c', [mx - 0.15, 1.00, -3.05], { bentuk: 'bulat', sudut: 0.9, garis: false });
+        }
+
+        // ===== 2 MESIN BASKET ARCADE DI KANAN BELAKANG (x = 1.65 & 2.75) =====
+        for (const bx of [1.55, 2.75]) {
+          pasang(akar, [1.02, 2.38, 1.15], '#23326b', [bx, 1.19, -3.65], { sudut: 0.04 });
+          pasang(akar, [0.92, 0.56, 0.06], '#ffffff', [bx, 1.98, -3.06], { sudut: 0.02 }); // papan pantul
+          pasang(akar, [0.36, 0.05, 0.36], '#ff5b24', [bx, 1.82, -2.86], { bentuk: 'silinder', sudut: 0.4, sinar: true, garis: false }); // ring basket menyala
+          pasang(akar, [0.84, 0.22, 0.06], '#ff3c64', [bx, 2.32, -3.05], { sudut: 0.04, sinar: true, garis: false }); // skor LED
+          // Bola basket oranye berjajar di rak
+          for (const ox of [-0.26, 0, 0.26]) {
+            pasang(akar, [0.20, 0.20, 0.20], '#e86a24', [bx + ox, 0.96, -3.00], { bentuk: 'bulat', sudut: 0.9 });
+          }
+        }
+
+        // Pengunjung latar arcade (di tepi kiri/kanan mesin agar 100% bebas dari tengah kamera!)
+        resetPenghitungWarga();
+        const warga = [];
+        tambahWargaKe(warga, akar, { seed: 3201, peran: 'umum', gender: 'cowok', ekspresi: 'senang' }, [2.75, 0, -2.15], 175, { mode: 'ngobrol', fasa: 0.4 });
+        tambahWargaKe(warga, akar, { seed: 3202, peran: 'umum', gender: 'cewek', ekspresi: 'senang' }, [-3.55, 0, -2.15], 175, { mode: 'ngobrol', fasa: 1.2 });
+        gerakWarga(warga, 0);
+
+        const bagian = { stripNeon, warga };
+        _bagian.arenaTimezone = bagian;
+        return bagian;
+      },
+      gerak(T) {
+        const b = _bagian.arenaTimezone;
+        if (!b) return;
+        gerakWarga(b.warga, T);
+      },
+    },
+
+    // ==================== 3. PUNCAK BOGOR (PERKEBUNAN TEH & DEK PANDANG BERKABUT) ====================
+    puncakBogor: {
+      cahaya: ['pagi', 'sore'],
+      kamera: { dari: [0.0, 1.68, 4.45], lihat: [0.0, 1.25, -1.2], fov: 48 },
+      berdiri: [0, 0, 0.8],
+      bangun: ({ akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        // Dek Pandang Kayu Puncak (y = 0) + Pagar Pembatas Kayu di z = -1.65 (pandangan luas ke kebun teh!)
+        terapkanPBR(pasang(akar, [14, 0.24, 5.4], '#ffffff', [0, -0.12, 0.95], { sudut: 0, garis: false, peta: tex.kayu }), 'kayu', { normalScale: 0.52 });
+        // Pagar pengaman kayu di tepi tebing (z = -1.65)
+        pasang(akar, [13.6, 0.08, 0.10], '#6e4c34', [0, 0.98, -1.65], { sudut: 0.02 });
+        pasang(akar, [13.6, 0.06, 0.08], '#7c583e', [0, 0.56, -1.65], { sudut: 0.02 });
+        for (let px = -6.4; px <= 6.4; px += 1.6) {
+          pasang(akar, [0.11, 1.06, 0.11], '#5e3f2a', [px, 0.52, -1.65], { sudut: 0.02 });
+        }
+
+        // Papan Spot Foto Ikonik "PUNCAK PASS · BOGOR" tepat di tengah latar 9:16!
+        pasang(akar, [0.11, 2.75, 0.11], '#5e3f2a', [-0.95, 1.38, -1.62], { sudut: 0.02 });
+        pasang(akar, [0.11, 2.75, 0.11], '#5e3f2a', [0.95, 1.38, -1.62], { sudut: 0.02 });
+        pasang(akar, [2.14, 0.84, 0.10], '#4c3423', [0.0, 2.48, -1.62], { sudut: 0.04 });
+        gambarDi(akar, [2.00, 0.72], (c, w, h) => {
+          c.fillStyle = '#33593a'; c.fillRect(0, 0, w, h);
+          c.strokeStyle = '#e5cf9c'; c.lineWidth = 10; c.strokeRect(10, 10, w - 20, h - 20);
+          c.fillStyle = '#fff9eb'; c.font = 'bold 62px Georgia, serif'; c.textAlign = 'center';
+          c.fillText('PUNCAK PASS', w / 2, h * 0.48);
+          c.fillStyle = '#f2d999'; c.font = 'bold 34px Arial';
+          c.fillText('BOGOR  ·  1.450 MDPL', w / 2, h * 0.80);
+        }, [0.0, 2.48, -1.56]);
+
+        // Hamparan Bukit Perkebunan Teh Hijau Zamrud Berundak + Gunung Berkabut di Kejauhan!
+        const tehBukit = [
+          [-6.5, -1.9, -7.2, 13.5, 4.2, 7.5, '#468245'],
+          [5.8, -1.7, -8.5, 14.5, 4.6, 8.2, '#3d773f'],
+          [0.0, -2.2, -13.5, 22.0, 6.2, 10.0, '#4f8c4d'],
+          [-11.0, -0.4, -22.0, 22.0, 11.5, 14.0, '#5a8878'],
+          [11.5, 0.2, -25.0, 24.0, 13.0, 15.0, '#629088'],
+          [0.0, 1.4, -32.0, 30.0, 16.5, 16.0, '#789ea8'],
+        ];
+        for (const [bx, by, bz, bw, bh, bd, col] of tehBukit) {
+          terapkanSSS(pasang(akar, [bw, bh, bd], col, [bx, by, bz], { bentuk: 'bulat', sudut: 0.92, garis: false }), { warnaSSS: '#a4d96c', intensitas: 0.16 });
+        }
+        // Barisan semak teh rapi di lereng depan
+        for (let row = 0; row < 3; row++) {
+          for (let tx = -7; tx <= 7; tx += 1.75) {
+            terapkanSSS(pasang(akar, [1.55, 0.58, 1.15], row % 2 ? '#4c8e45' : '#3d7d3a', [tx, -0.35 - row * 0.42, -3.2 - row * 1.5], { bentuk: 'bulat', sudut: 0.88, garis: false }), { warnaSSS: '#a8dc6a', intensitas: 0.20 });
+          }
+        }
+
+        // Pohon Cemara Dataran Tinggi (kanan & kiri lereng)
+        const buatCemara = (cx, cy, cz, s = 1) => {
+          pasang(akar, [0.24 * s, 1.6 * s, 0.24 * s], '#5c4132', [cx, cy + 0.8 * s, cz], { bentuk: 'silinder', sudut: 0.2 });
+          for (let k = 0; k < 3; k++) {
+            const g = new THREE.ConeGeometry((1.25 - k * 0.26) * s, 1.55 * s, 7);
+            const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: k === 2 ? '#3e7346' : '#2f5e3a', roughness: 0.85 }));
+            m.position.set(cx, cy + (1.75 + k * 0.88) * s, cz);
+            m.castShadow = true;
+            akar.add(m);
+          }
+        };
+        buatCemara(-5.6, -0.4, -3.4, 1.25);
+        buatCemara(-7.4, -0.8, -5.8, 1.45);
+        buatCemara(5.4, -0.3, -3.1, 1.20);
+        buatCemara(7.2, -0.7, -5.5, 1.38);
+
+        // Bangku Kayu Pandang + Awan Kabut Lembut + Sinar Matahari Pagi Pegunungan
+        terapkanPBR(pasang(akar, [1.95, 0.09, 0.44], '#ffffff', [2.6, 0.36, -0.65], { sudut: 0.02, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
+        for (const kx of [1.85, 3.35]) pasang(akar, [0.10, 0.34, 0.36], '#4a372a', [kx, 0.17, -0.65], { sudut: 0 });
+        const kabut = [];
+        for (const [kx, ky, kz, ks] of [[-5.5, 2.2, -12.0, 4.2], [4.8, 2.8, -14.5, 4.8], [0.5, 1.8, -10.5, 3.6]]) {
+          const m = pasang(akar, [ks, ks * 0.32, ks * 0.45], '#ffffff', [kx, ky, kz], { bentuk: 'bulat', sudut: 0.95, garis: false, bayang: false });
+          m.material = new THREE.MeshBasicMaterial({ color: '#f3f8fc', transparent: true, opacity: 0.42, depthWrite: false });
+          kabut.push({ mesh: m, x0: kx, kec: 0.14 + Math.abs(kx) * 0.01 });
+        }
+        const sinar = [
+          pasangSinarVolumetrik(akar, [-1.5, 5.2, -2.5], { lebar: 5.5, tinggi: 11.5, warna: '#fff0c7', opasitas: 0.16, miringZ: -0.28, miringX: 0.14 }),
+        ];
+
+        const bagian = { kabut, sinar };
+        _bagian.puncakBogor = bagian;
+        return bagian;
+      },
+      gerak(T) {
+        const b = _bagian.puncakBogor;
+        if (!b) return;
+        for (const k of b.kabut) k.mesh.position.x = k.x0 + Math.sin(T * k.kec) * 1.4;
+        gerakSinarVolumetrik(b.sinar, T);
+      },
+    },
+
+    // ==================== 4. GEREJA CIBINONG (ANTAR KE GEREJA & OBROLAN KEYAKINAN) ====================
+    gerejaCibinong: {
+      cahaya: ['pagi', 'siang', 'sore'],
+      kamera: { dari: [0.0, 1.95, 6.45], lihat: [0.0, 1.75, -2.4], fov: 48 },
+      berdiri: [0, 0, 1.5],
+      bangun: ({ akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        // Pelataran Halaman Gereja (batu blok krem hangat + rumput taman kiri-kanan + jalan depan)
+        terapkanPBR(pasang(akar, [18, 0.22, 11.5], '#ffffff', [0, -0.11, -1.0], { sudut: 0, garis: false, peta: tex.trotoar }), 'trotoar', { normalScale: 0.52 });
+        terapkanPBR(pasang(akar, [14, 0.22, 12], '#669952', [-14.0, -0.12, -2.0], { sudut: 0, garis: false, peta: tex.rumput }), 'rumput', { normalScale: 0.5 });
+        terapkanPBR(pasang(akar, [14, 0.22, 12], '#669952', [14.0, -0.12, -2.0], { sudut: 0, garis: false, peta: tex.rumput }), 'rumput', { normalScale: 0.5 });
+        terapkanPBR(pasang(akar, [46, 0.20, 8.0], '#ffffff', [0, -0.13, 8.2], { sudut: 0, garis: false, peta: tex.aspal }), 'aspal', { normalScale: 0.72 });
+        pasangKanstin(akar, pasang, tex, 0, 4.35, 28, false);
+
+        // ===== BANGUNAN UTAMA GEREJA CIBINONG (z = -6.8) =====
+        // Tangga batu masuk 3 undakan lebar menuju pintu kayu gereja
+        pasang(akar, [4.8, 0.14, 1.65], '#e5ddd0', [0, 0.07, -3.55], { sudut: 0 });
+        pasang(akar, [4.3, 0.14, 1.15], '#ebe4d8', [0, 0.21, -3.80], { sudut: 0 });
+        pasang(akar, [3.8, 0.14, 0.70], '#f0eae0', [0, 0.35, -4.05], { sudut: 0 });
+
+        // Badan gedung gereja (krem hangat + fondasi batu alam)
+        terapkanPBR(pasang(akar, [10.4, 5.2, 5.6], '#f7f1e6', [0, 2.6, -7.1], { sudut: 0, peta: tex.plesterKrem }), 'plester', { normalScale: 0.40 });
+        terapkanPBR(pasang(akar, [10.6, 0.85, 5.8], '#d4cbbd', [0, 0.42, -7.1], { sudut: 0, peta: tex.trotoar }), 'trotoar', { normalScale: 0.55 });
+
+        // Atap Pelana Gereja Tinggi Anggun (prisma segitiga genteng gelap-terakota)
+        const buatSegitiga = (lebar, tinggi, dalam, warna, [x, y, z]) => {
+          const shp = new THREE.Shape();
+          shp.moveTo(-lebar / 2, 0); shp.lineTo(lebar / 2, 0); shp.lineTo(0, tinggi); shp.closePath();
+          const geo = new THREE.ExtrudeGeometry(shp, { depth: dalam, bevelEnabled: false });
+          geo.translate(0, 0, -dalam / 2);
+          const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: warna, roughness: 0.72 }));
+          m.position.set(x, y, z);
+          m.castShadow = true; m.receiveShadow = true;
+          akar.add(m);
+          return m;
+        };
+        buatSegitiga(11.4, 3.1, 6.2, '#6b473a', [0, 5.15, -7.1]);
+        buatSegitiga(10.0, 2.65, 0.16, '#f7f1e6', [0, 5.22, -4.24]); // fasad segitiga depan krem
+
+        // Menara Lonceng & SALIB EMAS BERSINAR HANGAT di puncak fasad depan!
+        terapkanPBR(pasang(akar, [1.85, 2.35, 1.85], '#f5efe4', [0, 7.65, -4.95], { sudut: 0, peta: tex.plesterKrem }), 'plester', { normalScale: 0.35 });
+        const menaraAtap = new THREE.Mesh(new THREE.ConeGeometry(1.48, 2.25, 4), new THREE.MeshStandardMaterial({ color: '#5c3c31', roughness: 0.68 }));
+        menaraAtap.rotation.y = Math.PI / 4;
+        menaraAtap.position.set(0, 9.95, -4.95);
+        akar.add(menaraAtap);
+
+        // Salib Besar di puncak menara + Salib Emas Hangat di fasad & portico pintu gereja (jelas terlihat di kamera 9:16!)
+        pasang(akar, [0.16, 1.35, 0.16], '#f2cc6e', [0, 11.45, -4.95], { sudut: 0.02, sinar: true });
+        pasang(akar, [0.82, 0.16, 0.16], '#f2cc6e', [0, 11.72, -4.95], { sudut: 0.02, sinar: true });
+        pasang(akar, [0.18, 1.65, 0.14], '#e8bd5c', [0, 5.55, -4.16], { sudut: 0.02, sinar: true });
+        pasang(akar, [1.05, 0.18, 0.14], '#e8bd5c', [0, 5.88, -4.16], { sudut: 0.02, sinar: true });
+        // Salib Emas Elegan tepat di atas portico pintu masuk (y = 3.55 -> selalu tampil jelas saat medium shot!)
+        pasang(akar, [0.12, 0.92, 0.10], '#f5cf6e', [0, 3.68, -3.44], { sudut: 0.02, sinar: true });
+        pasang(akar, [0.60, 0.12, 0.10], '#f5cf6e', [0, 3.88, -3.44], { sudut: 0.02, sinar: true });
+
+        // Pintu Kayu Ganda Gereja + Bingkai Batu & Kanopi Portico
+        terapkanPBR(pasang(akar, [2.45, 2.75, 0.22], '#5e3c28', [0, 1.78, -4.28], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.48 });
+        pasang(akar, [0.06, 2.68, 0.25], '#3d2416', [0, 1.78, -4.26], { sudut: 0 }); // garis tengah pintu ganda
+        for (const hx of [-0.18, 0.18]) pasang(akar, [0.05, 0.36, 0.06], '#e6c36e', [hx, 1.62, -4.14], { sudut: 0.1 });
+        // 2 Pilar portico kiri-kanan pintu
+        for (const px of [-1.72, 1.72]) {
+          terapkanPBR(pasang(akar, [0.34, 3.65, 0.34], '#efe8dc', [px, 2.15, -3.85], { sudut: 0, peta: tex.plesterKrem }), 'plester', { normalScale: 0.35 });
+        }
+        pasang(akar, [4.0, 0.30, 1.05], '#e6dccb', [0, 3.98, -3.98], { sudut: 0.02 });
+
+        // Jendela Kaca Patri Warna-Warni Lembut di kiri & kanan pintu (biru langit, emas, mawar hangat!)
+        for (const jx of [-3.35, 3.35]) {
+          pasang(akar, [1.38, 2.48, 0.16], '#d8cebe', [jx, 2.45, -4.28], { sudut: 0 });
+          pasang(akar, [1.14, 0.72, 0.06], '#88c5ed', [jx, 3.22, -4.22], { sudut: 0, sinar: true, garis: false });
+          pasang(akar, [1.14, 0.74, 0.06], '#f7d98b', [jx, 2.45, -4.22], { sudut: 0, sinar: true, garis: false });
+          pasang(akar, [1.14, 0.72, 0.06], '#e8a2b2', [jx, 1.68, -4.22], { sudut: 0, sinar: true, garis: false });
+          pasang(akar, [0.06, 2.32, 0.09], '#4a3d35', [jx, 2.45, -4.18], { sudut: 0, garis: false });
+        }
+
+        // Papan Nama Halaman Gereja
+        pasang(akar, [0.10, 1.65, 0.10], '#5c4b40', [-3.35, 0.82, 0.85], { sudut: 0 });
+        pasang(akar, [2.25, 0.72, 0.10], '#5c4b40', [-3.35, 1.62, 0.85], { sudut: 0.03 });
+        gambarDi(akar, [2.12, 0.62], (c, w, h) => {
+          c.fillStyle = '#fff9f0'; c.fillRect(0, 0, w, h);
+          c.strokeStyle = '#c49d56'; c.lineWidth = 10; c.strokeRect(10, 10, w - 20, h - 20);
+          c.fillStyle = '#3d312a'; c.font = 'bold 46px Georgia, serif'; c.textAlign = 'center';
+          c.fillText('GEREJA CIBINONG', w / 2, h * 0.46);
+          c.fillStyle = '#8c6936'; c.font = 'bold 28px Arial';
+          c.fillText('IBADAH MINGGU · 08.00 WIB', w / 2, h * 0.78);
+        }, [-3.35, 1.62, 0.91]);
+
+        // ===== BANGKU KAYU TEDUH HALAMAN GEREJA (x = 0, z = 0.65, menghadap depan z+!) =====
+        // Dudukan tinggi y = 0.40, dalam 0.44m -> nol tembus & pas untuk obrolan hati ke hati!
+        terapkanPBR(pasang(akar, [1.88, 0.08, 0.44], '#ffffff', [0, 0.36, 0.65], { sudut: 0.02, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
+        terapkanPBR(pasang(akar, [1.88, 0.34, 0.08], '#ffffff', [0, 0.66, 0.43], { sudut: 0.02, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
+        for (const bx of [-0.74, 0.74]) pasang(akar, [0.10, 0.34, 0.38], '#3b3f48', [bx, 0.17, 0.65], { sudut: 0 });
+
+        // Pohon peneduh kiri-kanan + semak bunga putih-pink + motor parkir
+        pasangPohonRimbun(akar, kelompok, pasang, -5.8, -1.6, 1.25, 'teduh');
+        pasangPohonRimbun(akar, kelompok, pasang, 5.8, -1.5, 1.20, 'teduh');
+        pasangPohonRimbun(akar, kelompok, pasang, -6.4, 2.2, 1.05, 'teduh');
+        pasangKendaraan2(akar, 4.9, 2.4, -0.7, 'motorVespa', '#4f7a94');
+        pasangMobilKota(akar, kelompok, pasang, -7.8, 6.2, 1.57, '#e6e3dc', 'sedanModern');
+
+        const sinar = [
+          pasangSinarVolumetrik(akar, [-1.2, 6.4, -2.5], { lebar: 5.5, tinggi: 12.5, warna: '#fff2cc', opasitas: 0.17, miringZ: -0.25, miringX: 0.12 }),
+        ];
+
+        // 3 Jemaat berjalan tenang di tepi halaman (jauh dari bangku tengah & pintu utama!)
+        resetPenghitungWarga();
+        const warga = [];
+        tambahWargaKe(warga, akar, { seed: 3301, peran: 'umum', gender: 'cewek', ekspresi: 'senang' }, [-4.6, 0, -2.35], 90, { mode: 'jalan', sumbu: 'x', awal: -4.6, batasA: -6.2, batasB: -2.6, kec: 0.72, fasa: 0.3 });
+        tambahWargaKe(warga, akar, { seed: 3302, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [4.4, 0, -2.45], -90, { mode: 'jalan', sumbu: 'x', awal: 4.4, batasA: 6.0, batasB: 2.6, kec: -0.70, fasa: 1.5 });
+        gerakWarga(warga, 0);
+
+        const bagian = { sinar, warga };
+        _bagian.gerejaCibinong = bagian;
+        return bagian;
+      },
+      gerak(T) {
+        const b = _bagian.gerejaCibinong;
+        if (!b) return;
+        gerakSinarVolumetrik(b.sinar, T);
+        gerakWarga(b.warga, T);
+      },
+    },
+
+    // ==================== 5. KAMAR CINDY MALAM HARI (UNTUK SPLIT-SCREEN VIDEO CALL!) ====================
+    kamarCindy: {
+      cahaya: ['kamarMalam', 'kamarPagi'],
+      kamera: { dari: [0.0, 1.32, 2.05], lihat: [0.0, 1.04, -0.55], fov: 44 },
+      berdiri: [0, 0, -0.55],
+      bangun: ({ akar, pasang, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        // Kamar tidur pastel krem-blush hangat Cindy
+        terapkanPBR(pasang(akar, [6.2, 0.2, 6.2], '#e8d8c5', [0, -0.1, -0.8], { sudut: 0, garis: false, peta: tex.kayu }), 'kayu', { normalScale: 0.38 });
+        terapkanPBR(pasang(akar, [6.2, 3.6, 0.2], '#f7e6df', [0, 1.8, -2.4], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.28 });
+        terapkanPBR(pasang(akar, [0.2, 3.6, 6.2], '#f2dfd6', [-3.0, 1.8, -0.8], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.28 });
+        terapkanPBR(pasang(akar, [0.2, 3.6, 6.2], '#f2dfd6', [3.0, 1.8, -0.8], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.28 });
+
+        // Tempat tidur pastel sage-putih (tepi tempat tidur tempat Cindy duduk video call di z = -0.55, tinggi y = 0.48!)
+        terapkanPBR(pasang(akar, [2.15, 0.36, 1.85], '#ffffff', [0, 0.18, -1.32], { sudut: 0.04, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+        pasang(akar, [2.05, 0.16, 1.78], '#fff7f2', [0, 0.40, -1.30], { sudut: 0.08 }); // kasur lembut (top y = 0.48!)
+        pasang(akar, [2.08, 0.10, 1.12], '#9ec4b0', [0, 0.46, -1.62], { sudut: 0.08 }); // selimut pastel sage
+        pasang(akar, [0.68, 0.18, 0.38], '#fff2e8', [-0.45, 0.56, -1.96], { sudut: 0.14 }); // bantal 1
+        pasang(akar, [0.68, 0.18, 0.38], '#f7d5dc', [0.45, 0.56, -1.96], { sudut: 0.14 }); // bantal 2
+        // Headboard kayu + boneka kecil lucu di sudut kasur
+        terapkanPBR(pasang(akar, [2.20, 0.95, 0.10], '#ffffff', [0, 0.85, -2.22], { sudut: 0.04, peta: tex.kayu }), 'kayu', { normalScale: 0.38 });
+        pasang(akar, [0.22, 0.26, 0.20], '#e0b088', [0.76, 0.62, -1.78], { bentuk: 'bulat', sudut: 0.85 });
+
+        // Nakas & Lampu Tidur Hangat Menyala di sebelah kiri
+        terapkanPBR(pasang(akar, [0.58, 0.54, 0.48], '#ffffff', [-1.42, 0.27, -1.88], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+        pasang(akar, [0.10, 0.20, 0.10], '#d4b378', [-1.42, 0.64, -1.88], { bentuk: 'silinder', sudut: 0.2 });
+        pasang(akar, [0.34, 0.26, 0.34], '#ffe8b8', [-1.42, 0.86, -1.88], { bentuk: 'silinder', sudut: 0.25, sinar: true });
+
+        // Salib Kayu Hangat Kecil + Bingkai Foto Pastel di Dinding Belakang (simbol hangat keyakinan Cindy!)
+        pasang(akar, [0.06, 0.48, 0.05], '#a8794f', [0.0, 1.88, -2.28], { sudut: 0.01 });
+        pasang(akar, [0.30, 0.06, 0.05], '#a8794f', [0.0, 1.98, -2.28], { sudut: 0.01 });
+        // Jendela malam berbingkai tirai krem di sebelah kanan
+        pasang(akar, [1.18, 1.32, 0.08], '#182542', [1.55, 1.68, -2.28], { sudut: 0 });
+        pasang(akar, [0.08, 0.08, 0.06], '#fff4c2', [1.85, 2.02, -2.22], { bentuk: 'bulat', sudut: 0.9, sinar: true, garis: false }); // bulan malam
+        pasang(akar, [0.32, 1.52, 0.12], '#f5dfd5', [0.95, 1.66, -2.22], { sudut: 0.04 }); // tirai kiri
+        pasang(akar, [0.32, 1.52, 0.12], '#f5dfd5', [2.15, 1.66, -2.22], { sudut: 0.04 }); // tirai kanan
+
+        return {};
+      },
+    },
+
+    // ==================== 6. TERMINAL KEBERANGKATAN BANDARA (CINDY KEMBALI KE MANADO) ====================
+    bandaraKeberangkatan: {
+      cahaya: ['sore', 'pagi', 'siang'],
+      kamera: { dari: [0.0, 1.72, 5.25], lihat: [0.0, 1.25, -0.5], fov: 48 },
+      berdiri: [0, 0, 1.0],
+      bangun: ({ akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        // Lantai Terrazzo Bandara Mengilap + Dinding Kaca Raksasa menghadap Apron Pesawat!
+        terapkanPBR(pasang(akar, [22, 0.2, 16], '#ebe8e1', [0, -0.1, -1.5], { sudut: 0, garis: false, peta: tex.keramik }), 'keramik', { normalScale: 0.28, roughness: 0.30 });
+        pasangRefleksiLantai(akar, [20, 14], [0, 0.005, -1.5], { warna: '#d8e4f0', opasitas: 0.24 });
+        // Balok-balok lengkung atap terminal modern
+        pasang(akar, [22, 0.25, 16], '#f2f4f8', [0, 5.65, -1.5], { sudut: 0, garis: false });
+        for (let bx = -8; bx <= 8; bx += 4) {
+          pasang(akar, [0.34, 5.8, 0.34], '#d0d7e2', [bx, 2.8, -6.2], { sudut: 0 });
+          pasang(akar, [0.24, 0.32, 14], '#dce2ec', [bx, 5.45, -1.5], { sudut: 0, garis: false });
+        }
+
+        // Jendela Kaca Besar Terminal (z = -6.3) + PESAWAT TERBANG 3D DI LUAR APRON!
+        const kc = pasang(akar, [20, 5.2, 0.05], '#cce8fa', [0, 2.75, -6.35], { sudut: 0, garis: false, bayang: false });
+        kc.material = bahanKacaRefraksi('#cce8fa', 0.18);
+        // Aspal landasan apron luar
+        terapkanPBR(pasang(akar, [46, 0.2, 22], '#ffffff', [0, -0.18, -17.5], { sudut: 0, garis: false, peta: tex.aspal }), 'aspal', { normalScale: 0.7 });
+        // Pesawat 3D Komersial Parkir di Apron (terlihat jelas dari kaca terminal!)
+        const psw = kelompok();
+        psw.position.set(1.2, 1.85, -14.8);
+        psw.rotation.y = 0.28;
+        akar.add(psw);
+        pasang(psw, [11.5, 1.65, 1.65], '#ffffff', [0, 0, 0], { bentuk: 'kapsul', sudut: 0.45 }); // badan pesawat (rotZ?) -> pakai box kapsul memanjang X
+        // Perbaiki orientasi badan pesawat memanjang X:
+        const badanPsw = new THREE.Mesh(new THREE.CapsuleGeometry(0.88, 9.2, 8, 14), new THREE.MeshStandardMaterial({ color: '#f7f9fc', roughness: 0.35 }));
+        badanPsw.rotation.z = Math.PI / 2;
+        psw.add(badanPsw);
+        pasang(psw, [2.4, 0.14, 9.8], '#e4ebf5', [0.2, -0.22, 0], { sudut: 0.04 }); // sayap utama
+        pasang(psw, [1.8, 2.45, 0.18], '#245ca8', [-4.6, 1.42, 0], { sudut: 0.08 }); // ekor biru maskapai!
+        pasang(psw, [0.95, 0.12, 3.6], '#dfe7f2', [-4.8, 0.28, 0], { sudut: 0.04 }); // sayap ekor
+        pasang(psw, [1.4, 0.62, 0.62], '#cfd8e6', [0.5, -0.62, 2.3], { bentuk: 'silinder', sudut: 0.3 }); // mesin kiri
+
+        // Papan Petunjuk Keberangkatan Gantung "KEBERANGKATAN · MANADO (MDC) · GATE B4" (pas 100% di 9:16!)
+        for (const gx of [-1.25, 1.25]) pasang(akar, [0.06, 1.5, 0.06], '#626d7d', [gx, 4.90, -2.5], { sudut: 0, garis: false });
+        pasang(akar, [3.48, 1.08, 0.14], '#1a2740', [0, 3.78, -2.5], { sudut: 0.04 });
+        gambarDi(akar, [3.34, 0.94], (c, w, h) => {
+          c.fillStyle = '#152238'; c.fillRect(0, 0, w, h);
+          c.fillStyle = '#f5c542'; c.fillRect(0, 0, w, 16);
+          c.fillStyle = '#f5c542'; c.font = 'bold 42px Arial'; c.textAlign = 'center';
+          c.fillText('✈  KEBERANGKATAN · GATE B4', w / 2, 76);
+          c.fillStyle = '#ffffff'; c.font = 'bold 58px Arial';
+          c.fillText('MANADO (MDC)', w / 2, 148);
+          c.fillStyle = '#6cf0a2'; c.font = 'bold 34px Arial';
+          c.fillText('●  BOARDING', w / 2, 198);
+        }, [0, 3.78, -2.41]);
+
+        // Pembatas jalur antrean gate (tiang stanchion di belakang z = -2.2)
+        for (const sx of [-4.2, -2.4, 2.4, 4.2]) {
+          pasang(akar, [0.08, 0.92, 0.08], '#3b4252', [sx, 0.46, -2.2], { bentuk: 'silinder', sudut: 0.2 });
+          pasang(akar, [0.30, 0.05, 0.30], '#2c3240', [sx, 0.03, -2.2], { bentuk: 'silinder', sudut: 0.2 });
+        }
+        pasang(akar, [1.8, 0.07, 0.03], '#2b5ea8', [-3.3, 0.82, -2.2], { sudut: 0, garis: false });
+        pasang(akar, [1.8, 0.07, 0.03], '#2b5ea8', [3.3, 0.82, -2.2], { sudut: 0, garis: false });
+
+        // Deretan kursi tunggu bandara di samping kiri (z = 1.8)
+        for (let k = 0; k < 3; k++) {
+          pasang(akar, [0.62, 0.08, 0.50], '#3c5273', [-4.6 + k * 0.72, 0.42, 0.65], { sudut: 0.04 });
+          pasang(akar, [0.62, 0.46, 0.08], '#3c5273', [-4.6 + k * 0.72, 0.68, 0.42], { sudut: 0.04 });
+        }
+
+        // Koper Roda Pastel Cindy (animatable via dunia.koperCindy!)
+        const koperCindy = kelompok();
+        koperCindy.position.set(0.95, 0, 1.05);
+        akar.add(koperCindy);
+        pasang(koperCindy, [0.42, 0.62, 0.24], '#e89ba8', [0, 0.36, 0], { sudut: 0.08 }); // badan koper pink-pastel
+        pasang(koperCindy, [0.38, 0.04, 0.26], '#d17b8a', [0, 0.44, 0], { sudut: 0.04, garis: false });
+        pasang(koperCindy, [0.38, 0.04, 0.26], '#d17b8a', [0, 0.28, 0], { sudut: 0.04, garis: false });
+        for (const wx of [-0.14, 0.14]) pasang(koperCindy, [0.07, 0.07, 0.07], '#262a33', [wx, 0.04, 0], { bentuk: 'silinder', sudut: 0.3 });
+        // Gagang tarik koper
+        for (const tx of [-0.10, 0.10]) pasang(koperCindy, [0.025, 0.44, 0.025], '#c2cad6', [tx, 0.88, 0], { sudut: 0 });
+        pasang(koperCindy, [0.24, 0.05, 0.04], '#2c313b', [0, 1.10, 0], { sudut: 0.04 });
+
+        const sinar = [
+          pasangSinarVolumetrik(akar, [1.5, 4.6, -4.2], { lebar: 6.0, tinggi: 10.5, warna: '#ffd4a3', opasitas: 0.18, miringZ: 0.22, miringX: -0.15 }),
+        ];
+
+        // 2 Penumpang bandara berjalan tenang di belakang
+        resetPenghitungWarga();
+        const warga = [];
+        tambahWargaKe(warga, akar, { seed: 3401, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [-5.2, 0, -4.2], 90, { mode: 'jalan', sumbu: 'x', awal: -5.2, batasA: -8.5, batasB: 8.5, kec: 1.05, fasa: 0.2 });
+        tambahWargaKe(warga, akar, { seed: 3402, peran: 'umum', gender: 'cewek', ekspresi: 'tenang' }, [5.8, 0, -4.6], -90, { mode: 'jalan', sumbu: 'x', awal: 5.8, batasA: 8.5, batasB: -8.5, kec: -1.0, fasa: 1.4 });
+        gerakWarga(warga, 0);
+
+        const bagian = { koperCindy, sinar, warga };
+        _bagian.bandaraKeberangkatan = bagian;
+        return bagian;
+      },
+      gerak(T) {
+        const b = _bagian.bandaraKeberangkatan;
+        if (!b) return;
+        gerakSinarVolumetrik(b.sinar, T);
+        gerakWarga(b.warga, T);
+      },
+    },
+  };
+}
