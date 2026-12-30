@@ -180,10 +180,39 @@ export function buatDuniaCibinong(helpers) {
       bangun: ({ akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
         const tex = buatTekstur(teksturKanvas);
 
-        // Jalan komplek paving/aspal bersih + trotoar kiri-kanan + halaman rumput depan rumah
-        terapkanPBR(pasang(akar, [60, 0.20, 26], '#ffffff', [0, -0.14, -9.5], { sudut: 0, garis: false, peta: tex.rumput }), 'rumput', { normalScale: 0.62 });
-        terapkanPBR(pasang(akar, [56, 0.20, 3.8], '#ffffff', [0, -0.10, 0.2], { sudut: 0, garis: false, peta: tex.trotoar }), 'trotoar', { normalScale: 0.65 });
-        terapkanPBR(pasang(akar, [56, 0.20, 7.6], '#ffffff', [0, -0.12, 5.8], { sudut: 0, garis: false, peta: tex.aspal }), 'aspal', { normalScale: 0.78 });
+        // Jalan komplek aspal perumahan bersih (tekstur tajam anti-melar!) + trotoar paving rapi + halaman rumput depan rumah
+        const aspalKomplek = teksturKanvas(512, 256, (c, w, h) => {
+          c.fillStyle = '#3b4048';
+          c.fillRect(0, 0, w, h);
+          // Butiran agregat aspal halus natural
+          for (let i = 0; i < 2400; i++) {
+            const x = (i * 73) % w;
+            const y = (i * 137) % h;
+            c.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(18,20,24,0.12)';
+            c.fillRect(x, y, 2, 2);
+          }
+          // Garis tepi jalan tipis bersih & garis putus-putus tengah halus
+          c.fillStyle = 'rgba(235, 238, 242, 0.42)';
+          c.fillRect(0, 12, w, 5);
+          c.fillRect(0, h - 17, w, 5);
+          c.fillStyle = 'rgba(240, 242, 245, 0.55)';
+          for (let x = 24; x < w; x += 128) c.fillRect(x, h / 2 - 4, 64, 8);
+        });
+        aspalKomplek.repeat.set(9, 1);
+
+        const trotoarKomplek = teksturKanvas(256, 256, (c, w, h) => {
+          c.fillStyle = '#d4cec4';
+          c.fillRect(0, 0, w, h);
+          c.strokeStyle = 'rgba(95, 90, 82, 0.28)';
+          c.lineWidth = 3;
+          for (let x = 0; x <= w; x += 64) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+          for (let y = 0; y <= h; y += 64) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+        });
+        trotoarKomplek.repeat.set(22, 2);
+
+        terapkanPBR(pasang(akar, [60, 0.20, 26], '#ffffff', [0, -0.14, -9.5], { sudut: 0, garis: false, peta: tex.rumput }), 'rumput', { normalScale: 0.55 });
+        terapkanPBR(pasang(akar, [56, 0.20, 3.8], '#ffffff', [0, -0.10, 0.2], { sudut: 0, garis: false, peta: trotoarKomplek }), 'trotoar', { normalScale: 0.42 });
+        terapkanPBR(pasang(akar, [56, 0.20, 7.6], '#ffffff', [0, -0.12, 5.8], { sudut: 0, garis: false, peta: aspalKomplek }), 'aspal', { normalScale: 0.45, roughness: 0.82 });
         pasangKanstin(akar, pasang, tex, 0, 2.08, 36, false);
 
         // Pembantu Rumah Perumahan Cibinong (berderet hangat, hanya berjarak beberapa rumah!)
@@ -239,17 +268,22 @@ export function buatDuniaCibinong(helpers) {
         terapkanPBR(pasang(akar, [1.65, 0.08, 0.44], '#ffffff', [0.0, 0.34, -0.75], { sudut: 0, peta: tex.kayu }), 'kayu', { normalScale: 0.5 });
         for (const bx of [-0.62, 0.62]) pasang(akar, [0.10, 0.30, 0.36], '#3a424c', [bx, 0.15, -0.75], { sudut: 0 });
         for (const lx of [-8.8, -2.9, 2.9, 8.8]) {
-          pasang(akar, [0.10, 3.85, 0.10], '#353d47', [lx, 1.92, -1.20], { bentuk: 'silinder', sudut: 0.3 });
-          pasang(akar, [0.28, 0.28, 0.28], '#fff2c2', [lx, 3.92, -1.20], { bentuk: 'bulat', sudut: 0.9, sinar: true, garis: false });
+          pasang(akar, [0.10, 3.85, 0.10], '#353d47', [lx, 1.92, -1.02], { bentuk: 'silinder', sudut: 0.3 });
+          pasang(akar, [0.28, 0.28, 0.28], '#fff2c2', [lx, 3.92, -1.02], { bentuk: 'bulat', sudut: 0.9, sinar: true, garis: false });
         }
 
-        // Pohon peneduh ber-SSS, bunga halaman, motor & mobil komplek yang parkir rapi
-        for (const [px, pz, sc] of [[-8.6, -0.6, 1.12], [-3.0, -3.4, 1.05], [3.0, -3.4, 1.08], [8.8, -0.6, 1.14]]) {
+        // Pohon peneduh ber-SSS di BELAKANG deretan rumah & ujung jalan (100% BEBAS menembus atap/teras/pagar rumah!)
+        for (const [px, pz, sc] of [[-15.6, -1.4, 1.10], [-8.8, -10.8, 1.35], [-2.9, -11.2, 1.40], [3.0, -11.0, 1.38], [8.8, -10.8, 1.35], [15.6, -1.4, 1.10]]) {
           pasangPohonRimbun(akar, kelompok, pasang, px, pz, sc, 'teduh');
+        }
+        // Pot bunga hias rapi rendah di kiri-kanan bangku (nol tembus rumah!)
+        for (const fx of [-2.45, 2.45]) {
+          pasang(akar, [0.38, 0.32, 0.38], '#c47b5c', [fx, 0.16, -0.92], { bentuk: 'silinder', sudut: 0.22 });
+          pasang(akar, [0.54, 0.46, 0.54], '#4b8248', [fx, 0.50, -0.92], { bentuk: 'bulat', sudut: 0.88 });
         }
         pasangKendaraan2(akar, -4.6, 1.0, 0.45, 'motorSkutik', '#2d4660');
         pasangKendaraan2(akar, 4.9, 1.0, -0.55, 'motorVespa', '#d98a5b');
-        pasangMobilKota(akar, kelompok, pasang, 9.2, 4.4, -1.57, '#dce4ec', 'mpvKeluarga');
+        pasangMobilKota(akar, kelompok, pasang, 11.2, 5.2, -1.57, '#dce4ec', 'mpvKeluarga');
 
         const sinar = [
           pasangSinarVolumetrik(akar, [-2.2, 5.2, -1.2], { lebar: 5.2, tinggi: 11.0, warna: '#ffe2ad', opasitas: 0.14, miringZ: -0.34, miringX: 0.10 }),
@@ -263,25 +297,11 @@ export function buatDuniaCibinong(helpers) {
         tambahWargaKe(warga, akar, { seed: 2202, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [9.5, 0, 3.20], -90, { mode: 'jalan', sumbu: 'x', awal: 9.5, batasA: 16, batasB: -16, kec: -1.12, fasa: 1.5 });
         gerakWarga(warga, 0);
 
-        // GrabCar & Koper Pastel Cindy (tersembunyi secara default, aktif saat adegan pamitan naik GrabCar ke Bandara Jakarta!)
+        // Mobil MPV Putih Penjemputan Cindy (bersih tanpa papan tulisan di atas atap!) + Koper Pastel Cindy
         const grabCar = kelompok();
-        grabCar.position.set(2.35, 0, 2.35);
+        grabCar.position.set(2.35, 0, 3.15);
         akar.add(grabCar);
         pasangMobilKota(grabCar, kelompok, pasang, 0, 0, 1.57, '#f2f5f7', 'mpvKeluarga');
-        // Tanda lampu atap hijau khas GrabCar tepat DI ATAS atap MPV (y = 2.04) agar selalu terbaca jelas!
-        pasang(grabCar, [0.96, 0.34, 0.42], '#00b14f', [-0.45, 2.04, 0], { sudut: 0.06, sinar: true });
-        const gambarGrab = (c, w, h) => {
-          c.fillStyle = '#00b14f'; c.fillRect(0, 0, w, h);
-          c.fillStyle = '#ffffff'; c.font = 'bold 92px Arial'; c.textAlign = 'center';
-          c.fillText('GrabCar', w / 2, h * 0.74);
-        };
-        gambarDi(grabCar, [0.90, 0.28], gambarGrab, [-0.45, 2.04, 0.22]);
-        const platSamping = gambarDi(grabCar, [0.38, 0.26], (c, w, h) => {
-          c.fillStyle = '#00b14f'; c.fillRect(0, 0, w, h);
-          c.fillStyle = '#ffffff'; c.font = 'bold 88px Arial'; c.textAlign = 'center';
-          c.fillText('GRAB', w / 2, h * 0.74);
-        }, [-0.94, 2.04, 0]);
-        platSamping.rotation.y = -Math.PI / 2;
         grabCar.visible = false;
 
         const koperCibinong = kelompok();

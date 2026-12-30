@@ -67,39 +67,39 @@ export function buatDuniaPart4(helpers) {
         pasang(akar, [0.68, 0.62, 0.68], '#467a4e', [-2.35, 1.18, -2.55], { bentuk: 'bulat', sudut: 0.85 });
         pasang(akar, [0.48, 0.44, 0.48], '#589460', [-2.18, 1.42, -2.45], { bentuk: 'bulat', sudut: 0.85 });
 
-        // ===== SOFA KELUARGA UTAMA (Duduk Ayah Feil [0.04, 0, -1.55] & Ibu Feil [0.96, 0, -1.55] — top y = 0.44!) =====
+        // ===== SOFA KELUARGA UTAMA (Duduk Ayah Feil [0.04, 0, -1.48] & Ibu Feil [0.96, 0, -1.48] — tepi depan kursi di z=-1.44, nol kaki tembus!) =====
         const sofa = kelompok();
-        sofa.position.set(0.50, 0, -1.72);
+        sofa.position.set(0.50, 0, -1.78);
         akar.add(sofa);
-        // Rangka kayu bawah + dudukan empuk krem-abu (top tepat y = 0.44!)
-        terapkanPBR(pasang(sofa, [2.26, 0.18, 0.80], '#6e4d36', [0, 0.15, 0], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.4 });
-        pasang(sofa, [2.10, 0.20, 0.76], '#8f8476', [0, 0.34, 0.02], { sudut: 0.06 }); // top y = 0.44!
-        pasang(sofa, [2.14, 0.60, 0.20], '#857a6d', [0, 0.70, -0.34], { sudut: 0.08 }); // sandaran belakang
+        // Rangka kayu bawah + dudukan empuk krem-abu (top tepat y = 0.42, depan di local z = +0.26 -> world z = -1.52!)
+        terapkanPBR(pasang(sofa, [2.26, 0.18, 0.56], '#6e4d36', [0, 0.13, -0.02], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.4 });
+        pasang(sofa, [2.10, 0.20, 0.54], '#8f8476', [0, 0.32, -0.01], { sudut: 0.06 }); // top y = 0.42, tepi depan z = +0.26!
+        pasang(sofa, [2.14, 0.62, 0.18], '#857a6d', [0, 0.70, -0.34], { sudut: 0.08 }); // sandaran belakang
         for (const sx of [-1.08, 1.08]) {
-          pasang(sofa, [0.18, 0.48, 0.82], '#7d7265', [sx, 0.42, 0], { sudut: 0.06 }); // sandaran tangan
+          pasang(sofa, [0.18, 0.48, 0.62], '#7d7265', [sx, 0.40, -0.04], { sudut: 0.06 }); // sandaran tangan
         }
         // 2 bantal sofa dekoratif di sudut jauh
-        pasang(sofa, [0.30, 0.30, 0.12], '#c88c6b', [-0.82, 0.59, -0.18], { sudut: 0.18, putar: [0, 0, 12] });
-        pasang(sofa, [0.30, 0.30, 0.12], '#c88c6b', [0.82, 0.59, -0.18], { sudut: 0.18, putar: [0, 0, -12] });
+        pasang(sofa, [0.28, 0.28, 0.10], '#c88c6b', [-0.84, 0.57, -0.20], { sudut: 0.18, putar: [0, 0, 12] });
+        pasang(sofa, [0.28, 0.28, 0.10], '#c88c6b', [0.84, 0.57, -0.20], { sudut: 0.18, putar: [0, 0, -12] });
 
-        // ===== KURSI TAMU SAMPING KIRI (Untuk Kak Vina / Feil duduk di [-1.18, 0, -1.08], menghadap +72°, top y = 0.44!) =====
+        // ===== KURSI TAMU SAMPING KIRI (Dudukan dangkal rapi: tepi depan di local z = +0.16, kaki Vina/Feil 100% di luar kursi!) =====
         const kursiTamu = kelompok();
-        kursiTamu.position.set(-1.18, 0, -1.08);
+        kursiTamu.position.set(-1.26, 0, -1.08);
         kursiTamu.rotation.y = 72 * Math.PI / 180;
         akar.add(kursiTamu);
-        terapkanPBR(pasang(kursiTamu, [0.76, 0.16, 0.70], '#6e4d36', [0, 0.14, 0], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.4 });
-        pasang(kursiTamu, [0.68, 0.20, 0.64], '#9e8d7a', [0, 0.34, 0.02], { sudut: 0.06 }); // top y = 0.44!
-        pasang(kursiTamu, [0.70, 0.56, 0.16], '#8f7f6d', [0, 0.68, -0.28], { sudut: 0.08 });
+        terapkanPBR(pasang(kursiTamu, [0.76, 0.16, 0.44], '#6e4d36', [0, 0.12, -0.06], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.4 });
+        pasang(kursiTamu, [0.68, 0.20, 0.44], '#9e8d7a', [0, 0.31, -0.06], { sudut: 0.06 }); // top y = 0.41, tepi depan local z = +0.16!
+        pasang(kursiTamu, [0.70, 0.58, 0.14], '#8f7f6d', [0, 0.66, -0.28], { sudut: 0.08 });
         for (const ax of [-0.36, 0.36]) {
-          pasang(kursiTamu, [0.12, 0.44, 0.66], '#807060', [ax, 0.40, 0], { sudut: 0.06 });
+          pasang(kursiTamu, [0.12, 0.42, 0.48], '#807060', [ax, 0.38, -0.06], { sudut: 0.06 });
         }
 
-        // ===== MEJA TAMU KAYU (di depan sofa [0.38, 0, -0.45], nol tabrakan kaki!) =====
+        // ===== MEJA TAMU KAYU (di depan sofa [0.44, 0, -0.45], nol tabrakan kaki!) =====
         const meja = kelompok();
-        meja.position.set(0.38, 0, -0.45);
+        meja.position.set(0.44, 0, -0.45);
         akar.add(meja);
-        terapkanPBR(pasang(meja, [1.08, 0.07, 0.54], '#7c563a', [0, 0.40, 0], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.42 });
-        for (const [kx, kz] of [[-0.46, -0.20], [0.46, -0.20], [-0.46, 0.20], [0.46, 0.20]]) {
+        terapkanPBR(pasang(meja, [1.04, 0.07, 0.52], '#7c563a', [0, 0.40, 0], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.42 });
+        for (const [kx, kz] of [[-0.44, -0.19], [0.44, -0.19], [-0.44, 0.19], [0.44, 0.19]]) {
           pasang(meja, [0.06, 0.38, 0.06], '#5c3d28', [kx, 0.19, kz], { sudut: 0.02 });
         }
         // Nampan kayu + 3 cangkir teh hangat + toples kue kaca
@@ -185,6 +185,96 @@ export function buatDuniaPart4(helpers) {
         const bagian = {};
         _bagian.butikBaju = bagian;
         return bagian;
+      },
+    },
+
+    // ==================== 3. KAMAR RUMAH KELUARGA CINDY DI MANADO (TERPISAH DARI KAMAR CIBINONG!) ====================
+    kamarCindyManado: {
+      cahaya: ['kamarMalam', 'kamarPagi', 'sore'],
+      kamera: { dari: [0.22, 1.38, 1.95], lihat: [0.18, 1.04, -0.82], fov: 46 },
+      berdiri: [0, 0, -0.95],
+      bangun: ({ THREE, akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        // Lantai kayu hangat & dinding biru-langit pesisir Manado + panel wainscoting putih rapi (sangat berbeda dari kamar Cibinong!)
+        terapkanPBR(pasang(akar, [7.2, 0.2, 6.8], '#d8c3a8', [0, -0.1, -0.8], { sudut: 0, garis: false, peta: tex.kayu }), 'kayu', { normalScale: 0.36 });
+        terapkanPBR(pasang(akar, [7.2, 3.7, 0.2], '#d2e2ec', [0, 1.85, -2.55], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.24 });
+        pasang(akar, [7.2, 0.92, 0.24], '#f5f1ea', [0, 0.46, -2.50], { sudut: 0, garis: false });
+        pasang(akar, [7.2, 0.06, 0.27], '#d8d0c4', [0, 0.94, -2.48], { sudut: 0 });
+        terapkanPBR(pasang(akar, [0.2, 3.7, 6.8], '#c9dae5', [-3.4, 1.85, -0.8], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.24 });
+        terapkanPBR(pasang(akar, [0.2, 3.7, 6.8], '#c9dae5', [3.4, 1.85, -0.8], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.24 });
+
+        // Tempat tidur rumah Manado: rangka kayu jati putih + selimut biru-lavender + bantal empuk (lebar 1.86 -> x ∈ [-1.03, +0.83])
+        // Kasur digeser sedikit ke kiri (-0.10) agar ruang kanan sangat lega untuk Pohon Natal tanpa sedikit pun tembus kasur!
+        const bx = -0.10;
+        terapkanPBR(pasang(akar, [1.86, 0.34, 2.02], '#f2ece2', [bx, 0.17, -1.32], { sudut: 0.04, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+        pasang(akar, [1.78, 0.16, 1.94], '#faf8f5', [bx, 0.40, -1.30], { sudut: 0.08 }); // top kasur y = 0.48
+        pasang(akar, [1.80, 0.10, 1.38], '#7c94bd', [bx, 0.47, -1.04], { sudut: 0.10 }); // selimut biru-lavender (top y = 0.52!)
+        pasang(akar, [1.80, 0.06, 0.32], '#f5efe6', [bx, 0.51, -1.62], { sudut: 0.08, garis: false }); // lipatan sprei putih
+        pasang(akar, [0.64, 0.18, 0.38], '#f7f9fc', [bx - 0.40, 0.56, -1.98], { sudut: 0.16 });
+        pasang(akar, [0.64, 0.18, 0.38], '#dce7f5', [bx + 0.40, 0.56, -1.98], { sudut: 0.16 });
+        // Headboard jati hangat + untaian lampu tumblr (fairy lights) romantis di atas headboard!
+        terapkanPBR(pasang(akar, [1.94, 1.02, 0.10], '#b88c62', [bx, 0.88, -2.32], { sudut: 0.04, peta: tex.kayu }), 'kayu', { normalScale: 0.40 });
+        for (let i = 0; i < 7; i++) {
+          const lx = bx - 0.78 + i * 0.26;
+          const ly = 1.44 + Math.sin((i / 6) * Math.PI) * -0.10;
+          pasang(akar, [0.055, 0.055, 0.055], '#ffe8a3', [lx, ly, -2.26], { bentuk: 'bulat', sudut: 0.95, sinar: true, garis: false });
+        }
+
+        // Salib Kayu Jati + Bingkai Foto Keluarga Manado di Dinding Belakang
+        pasang(akar, [0.06, 0.46, 0.05], '#7a5233', [bx, 1.96, -2.42], { sudut: 0.01 });
+        pasang(akar, [0.28, 0.06, 0.05], '#7a5233', [bx, 2.06, -2.42], { sudut: 0.01 });
+        pasang(akar, [0.68, 0.52, 0.05], '#7a5233', [bx + 0.84, 1.94, -2.42], { sudut: 0.02 });
+        gambarDi(akar, [0.58, 0.42], (c, w, h) => {
+          c.fillStyle = '#c8e0f0'; c.fillRect(0, 0, w, h);
+          c.fillStyle = '#3c7a89'; c.fillRect(0, h * 0.65, w, h * 0.35);
+          c.fillStyle = '#4c8058'; c.beginPath(); c.moveTo(0, h * 0.68); c.lineTo(w * 0.45, h * 0.25); c.lineTo(w * 0.95, h * 0.68); c.fill();
+        }, [bx + 0.84, 1.94, -2.38]);
+
+        // Jendela Malam Manado Berbingkai Putih + Tirai Biru Muda di Sisi Kiri + Nakas Lampu Tidur
+        pasang(akar, [1.14, 1.38, 0.08], '#14243e', [-1.82, 1.72, -2.42], { sudut: 0 });
+        pasang(akar, [0.09, 0.09, 0.06], '#fff6c7', [-2.08, 2.08, -2.36], { bentuk: 'bulat', sudut: 0.9, sinar: true, garis: false });
+        pasang(akar, [0.28, 1.56, 0.12], '#f2f6fa', [-2.38, 1.70, -2.34], { sudut: 0.04 });
+        pasang(akar, [0.28, 1.56, 0.12], '#f2f6fa', [-1.26, 1.70, -2.34], { sudut: 0.04 });
+        terapkanPBR(pasang(akar, [0.56, 0.54, 0.46], '#f2ece2', [-1.52, 0.27, -1.96], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+        pasang(akar, [0.09, 0.20, 0.09], '#c9a66b', [-1.52, 0.64, -1.96], { bentuk: 'prisma', sudut: 0.2 });
+        pasang(akar, [0.32, 0.25, 0.32], '#ffecb8', [-1.52, 0.86, -1.96], { bentuk: 'prisma', sudut: 0.25, sinar: true });
+
+        // POHON NATAL BERCAHAYA DI SUDUT KANAN (x = 1.48, z = -1.48 -> tepi kasur x = +0.83, tepi pohon x = +1.10 -> CELAH 27 CM, 100% BEBAS TEMBUS!)
+        const pohonNatal = kelompok();
+        pohonNatal.position.set(1.48, 0, -1.48);
+        akar.add(pohonNatal);
+        pasang(pohonNatal, [0.30, 0.24, 0.30], '#7a4b32', [0, 0.12, 0], { bentuk: 'prisma', sudut: 0.2 });
+        pasang(pohonNatal, [0.10, 0.30, 0.10], '#5c3824', [0, 0.33, 0], { bentuk: 'prisma', sudut: 0.2 });
+        for (const [r, h, y, col] of [
+          [0.38, 0.42, 0.62, '#1f5236'],
+          [0.31, 0.38, 0.90, '#266341'],
+          [0.24, 0.34, 1.15, '#2e754d'],
+          [0.16, 0.28, 1.37, '#388759'],
+        ]) {
+          const cone = new THREE.Mesh(
+            new THREE.ConeGeometry(r, h, 10),
+            new THREE.MeshToonMaterial({ color: col })
+          );
+          cone.position.set(0, y, 0);
+          pohonNatal.add(cone);
+        }
+        pasang(pohonNatal, [0.14, 0.14, 0.06], '#ffe47a', [0, 1.56, 0], { bentuk: 'bulat', sudut: 0.8, sinar: true, garis: false });
+        for (const [ox, oy, oz, col] of [
+          [-0.20, 0.56, 0.21, '#e6495c'], [0.19, 0.60, 0.21, '#ffd966'], [0.02, 0.64, 0.29, '#fff0b3'],
+          [-0.15, 0.86, 0.18, '#ffd966'], [0.15, 0.88, 0.17, '#e6495c'], [-0.01, 0.94, 0.22, '#fff0b3'],
+          [-0.10, 1.14, 0.13, '#e6495c'], [0.10, 1.16, 0.12, '#ffd966'], [0.0, 1.32, 0.10, '#fff0b3'],
+        ]) {
+          pasang(pohonNatal, [0.056, 0.056, 0.056], col, [ox, oy, oz], { bentuk: 'bulat', sudut: 0.95, sinar: true, garis: false });
+        }
+        // Kotak kado Natal rapi di bawah pohon (semua di x >= 1.24, jauh dari kasur!)
+        pasang(pohonNatal, [0.22, 0.18, 0.22], '#d9534f', [-0.12, 0.09, 0.26], { sudut: 0.03 });
+        pasang(pohonNatal, [0.045, 0.19, 0.23], '#ffd966', [-0.12, 0.09, 0.26], { sudut: 0, garis: false });
+        pasang(pohonNatal, [0.18, 0.15, 0.18], '#4a8f7a', [0.18, 0.075, 0.26], { sudut: 0.03 });
+        pasang(pohonNatal, [0.04, 0.16, 0.19], '#fff2cc', [0.18, 0.075, 0.26], { sudut: 0, garis: false });
+        pohonNatal.visible = true;
+
+        return { pohonNatal };
       },
     },
   };

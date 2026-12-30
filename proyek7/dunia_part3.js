@@ -472,9 +472,9 @@ export function buatDuniaPart3(helpers) {
         pasang(akar, [0.32, 1.52, 0.12], '#f5dfd5', [0.95, 1.66, -2.22], { sudut: 0.04 }); // tirai kiri
         pasang(akar, [0.32, 1.52, 0.12], '#f5dfd5', [2.15, 1.66, -2.22], { sudut: 0.04 }); // tirai kanan
 
-        // Pohon Natal mini bercahaya hangat di kanan kasur (tersembunyi default, aktif di penutup Natal Part 04!)
+        // Pohon Natal mini bercahaya hangat di sudut kanan jauh dari kasur (nol tembus kasur!)
         const pohonNatal = kelompok();
-        pohonNatal.position.set(1.02, 0, -1.35);
+        pohonNatal.position.set(1.68, 0, -1.48);
         akar.add(pohonNatal);
         pasang(pohonNatal, [0.32, 0.24, 0.32], '#7a4b32', [0, 0.12, 0], { bentuk: 'prisma', sudut: 0.2 });
         pasang(pohonNatal, [0.11, 0.32, 0.11], '#5c3824', [0, 0.34, 0], { bentuk: 'prisma', sudut: 0.2 });
@@ -668,10 +668,9 @@ export function buatDuniaPart3(helpers) {
           pasangSinarVolumetrik(akar, [1.2, 4.6, -4.5], { lebar: 6.0, tinggi: 10.5, warna: '#ffd4a3', opasitas: 0.16, miringZ: 0.22, miringX: -0.15 }),
         ];
 
-        // Petugas Gate B4 + Penumpang Duduk & Penumpang Melintas (membuat bandara hidup & nyata!)
+        // Penumpang Duduk & Penumpang Melintas (bebas kepala terpotong di balik konter!)
         resetPenghitungWarga();
         const warga = [];
-        tambahWargaKe(warga, akar, { seed: 3403, peran: 'umum', gender: 'cewek', ekspresi: 'senang' }, [-1.45, 0, -3.95], 12, { mode: 'penjual', fasa: 0.2 });
         tambahWargaKe(warga, akar, { seed: 3404, peran: 'duduk', gender: 'cowok', bawaan: 'hp', ekspresi: 'tenang' }, [1.55, 0, -1.55], 0, { mode: 'duduk', yKursi: 0.44, lihatHP: true, fasa: 0.8 });
         tambahWargaKe(warga, akar, { seed: 3405, peran: 'duduk', gender: 'cewek', ekspresi: 'senang' }, [2.19, 0, -1.55], -10, { mode: 'duduk', yKursi: 0.44, fasa: 1.9 });
         tambahWargaKe(warga, akar, { seed: 3401, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [-4.6, 0, -4.95], 90, { mode: 'jalan', sumbu: 'x', awal: -4.6, batasA: -8.5, batasB: 8.5, kec: 1.05, fasa: 0.2 });
@@ -765,7 +764,7 @@ export function buatDuniaPart3(helpers) {
 
         resetPenghitungWarga();
         const warga = [];
-        tambahWargaKe(warga, akar, { seed: 3503, peran: 'umum', gender: 'cewek', ekspresi: 'senang' }, [-1.55, 0, -4.05], 12, { mode: 'penjual', fasa: 0.4 });
+        // Tanpa petugas terpotong di balik konter! Hanya penumpang penuh yang terlihat utuh.
         tambahWargaKe(warga, akar, { seed: 3504, peran: 'duduk', gender: 'cowok', ekspresi: 'senang' }, [1.45, 0, -1.65], 0, { mode: 'duduk', yKursi: 0.44, fasa: 1.0 });
         tambahWargaKe(warga, akar, { seed: 3501, peran: 'umum', gender: 'cowok', ekspresi: 'senang' }, [-5.2, 0, -4.8], 90, { mode: 'jalan', sumbu: 'x', awal: -5.2, batasA: -8.5, batasB: 8.5, kec: 1.05, fasa: 0.2 });
         tambahWargaKe(warga, akar, { seed: 3502, peran: 'umum', gender: 'cewek', ekspresi: 'senang' }, [5.8, 0, -5.2], -90, { mode: 'jalan', sumbu: 'x', awal: 5.8, batasA: 8.5, batasB: -8.5, kec: -1.0, fasa: 1.4 });

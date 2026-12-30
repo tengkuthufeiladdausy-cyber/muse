@@ -18,9 +18,13 @@ const aturAlat = (tokoh, { hpFeil = false, hpCindy = false, hpVina = false, kopi
   if (tokoh.cindy?.bagian?.tasBelanja) tokoh.cindy.bagian.tasBelanja.visible = tasCindy;
 };
 
-// Posisi standar duduk rapi di TENGAH kasur (nol mengambang di tepi kasur!)
-const POS_FEIL_KASUR = [-2.25, 0, -0.55];
-const POS_CINDY_KASUR = [0.0, 0, -0.55];
+// Posisi standar duduk SELONJOR rapi di TENGAH kasur (kaki lurus santai di atas kasur, nol tembus kasur!)
+const POS_FEIL_KASUR = [-2.25, 0, -0.95];
+const POS_CINDY_KASUR = [0.0, 0, -0.95];
+const POS_CINDY_MANADO = [-0.10, 0, -0.95];
+const DUDUK_FEIL_KASUR = { pos: POS_FEIL_KASUR, duduk: 0.57, selonjor: true };
+const DUDUK_CINDY_CBG = { pos: POS_CINDY_KASUR, duduk: 0.52, selonjor: true };
+const DUDUK_CINDY_MDC = { pos: POS_CINDY_MANADO, duduk: 0.53, selonjor: true };
 
 export const CERITA = {
   judul: 'Part 04 — Natal yang Tertunda (Feil & Cindy)',
@@ -236,12 +240,11 @@ export const CERITA = {
       nama: 'Kamar Feil — Tiket pesawat untuk keduanya sudah dipesan lewat HP',
       dunia: 'kamarFeil',
       cahaya: 'kamarMalam',
-      kamera: { dari: [-1.92, 1.50, 2.20], dariAkhir: [-2.12, 1.46, 1.90], lihat: [-2.25, 1.10, -0.55], lihatAkhir: [-2.25, 1.10, -0.55], fov: 44 },
+      kamera: { dari: [-1.85, 1.56, 2.05], dariAkhir: [-2.08, 1.50, 1.75], lihat: [-2.25, 1.06, -0.85], lihatAkhir: [-2.25, 1.06, -0.85], fov: 44 },
       tokoh: (t) => ({
         feil: {
-          pos: POS_FEIL_KASUR,
+          ...DUDUK_FEIL_KASUR,
           arah: 10,
-          duduk: 0.52,
           ekspresi: ganti(t, [[0, 'senang'], [1.8, 'bangga']]),
           tanganKanan: urut(t, [[0, 'depan'], [1.6, 'dada']]),
           toleh: goyangToleh(t, 4, 5, 1.1),
@@ -344,25 +347,25 @@ export const CERITA = {
       kamera: { dari: [-0.08, 1.62, 5.45], dariAkhir: [-0.15, 1.56, 5.05], lihat: [-0.08, 1.08, -1.35], lihatAkhir: [-0.10, 1.08, -1.35], fov: 49 },
       tokoh: (t) => ({
         vina: {
-          pos: [-1.18, 0, -1.08],
+          pos: [-1.14, 0, -1.04],
           arah: 72,
-          duduk: 0.47,
+          duduk: 0.44,
           ekspresi: ganti(t, [[0, 'licik'], [6.5, 'sinis'], [13.5, 'licik'], [18.0, 'kesal']]),
           tanganKanan: urut(t, [[0, 'depan'], [4.5, 'dada'], [9.5, 'depan'], [14.5, 'pinggang'], [18.5, 'depan']]),
           toleh: goyangToleh(t, 4, 6, 1.15),
         },
         ayahFeil: {
-          pos: [0.04, 0, -1.55],
+          pos: [0.04, 0, -1.48],
           arah: -12,
-          duduk: 0.47,
+          duduk: 0.45,
           ekspresi: ganti(t, [[0, 'tenang'], [5.5, 'bingung'], [11.0, 'kaget'], [16.0, 'kesal']]),
           tanganKanan: urut(t, [[0, 'depan'], [6.0, 'dagu'], [12.0, 'dada'], [17.0, 'dagu']]),
           toleh: goyangToleh(t, -10, 5, 0.95),
         },
         ibuFeil: {
-          pos: [0.96, 0, -1.55],
+          pos: [0.96, 0, -1.48],
           arah: -22,
-          duduk: 0.47,
+          duduk: 0.45,
           ekspresi: ganti(t, [[0, 'penasaran'], [5.0, 'kaget'], [11.5, 'sedih'], [16.5, 'bingung']]),
           tanganKanan: urut(t, [[0, 'dada'], [6.0, 'dagu'], [12.5, 'dada']]),
           toleh: goyangToleh(t, -12, 5, 1.0),
@@ -384,28 +387,28 @@ export const CERITA = {
       nama: 'Close-Up Antagonis Kak Vina — Padahal sejak awal Vina sudah mengiyakan rencana itu',
       dunia: 'ruangTamuFeil',
       cahaya: 'dalam',
-      kamera: { dari: [-0.35, 1.38, 1.15], dariAkhir: [-0.48, 1.36, 0.92], lihat: [-1.14, 1.06, -1.06], lihatAkhir: [-1.16, 1.06, -1.08], fov: 42 },
+      kamera: { dari: [-0.30, 1.38, 1.18], dariAkhir: [-0.42, 1.36, 0.95], lihat: [-1.10, 1.06, -1.02], lihatAkhir: [-1.12, 1.06, -1.04], fov: 42 },
       tokoh: (t) => ({
         vina: {
-          pos: [-1.18, 0, -1.08],
+          pos: [-1.14, 0, -1.04],
           arah: 54,
-          duduk: 0.47,
+          duduk: 0.44,
           ekspresi: ganti(t, [[0, 'sinis'], [4.2, 'licik']]),
           tanganKanan: urut(t, [[0, 'dada'], [4.0, 'depan']]),
           toleh: goyangToleh(t, -6, 5, 0.9),
         },
         ayahFeil: {
-          pos: [0.04, 0, -1.55],
+          pos: [0.04, 0, -1.48],
           arah: -12,
-          duduk: 0.47,
+          duduk: 0.45,
           ekspresi: ganti(t, [[0, 'bingung'], [4.5, 'kesal']]),
           tanganKanan: urut(t, [[0, 'dagu'], [4.5, 'dada']]),
           toleh: goyangToleh(t, -10, 5, 0.95),
         },
         ibuFeil: {
-          pos: [0.96, 0, -1.55],
+          pos: [0.96, 0, -1.48],
           arah: -22,
-          duduk: 0.47,
+          duduk: 0.45,
           ekspresi: ganti(t, [[0, 'sedih'], [4.5, 'bingung']]),
           tanganKanan: urut(t, [[0, 'dada'], [4.5, 'dagu']]),
           toleh: goyangToleh(t, -12, 5, 0.95),
@@ -429,26 +432,26 @@ export const CERITA = {
       kamera: { dari: [-0.04, 1.62, 5.45], dariAkhir: [-0.12, 1.56, 5.10], lihat: [-0.08, 1.08, -1.35], lihatAkhir: [-0.08, 1.08, -1.35], fov: 49 },
       tokoh: (t) => ({
         feil: {
-          pos: [-1.18, 0, -1.08],
+          pos: [-1.14, 0, -1.04],
           arah: 72,
-          duduk: 0.47,
+          duduk: 0.44,
           ekspresi: ganti(t, [[0, 'kaget'], [2.4, 'sedih']]),
           tanganKanan: urut(t, [[0, 'depan'], [2.5, 'dada']]),
           angguk: ganti(t, [[0, 0], [3.0, 10]]),
           toleh: goyangToleh(t, 4, 5, 0.9),
         },
         ayahFeil: {
-          pos: [0.04, 0, -1.55],
+          pos: [0.04, 0, -1.48],
           arah: -16,
-          duduk: 0.47,
+          duduk: 0.45,
           ekspresi: ganti(t, [[0, 'kesal'], [3.0, 'sedih']]),
           tanganKanan: urut(t, [[0, 'depan'], [2.6, 'pinggang']]),
           toleh: goyangToleh(t, -12, 4, 0.95),
         },
         ibuFeil: {
-          pos: [0.96, 0, -1.55],
+          pos: [0.96, 0, -1.48],
           arah: -24,
-          duduk: 0.47,
+          duduk: 0.45,
           ekspresi: 'sedih',
           tanganKanan: 'dada',
           toleh: goyangToleh(t, -12, 4, 0.9),
@@ -468,15 +471,14 @@ export const CERITA = {
 
     // ==================== BABAK 4: DILEMA FEIL, TELEPON KABAR BATAL & KEKCEWAAN CINDY ====================
     {
-      nama: 'Kamar Feil malam hari — Feil terpukul tidak bisa mengabaikan larangan orang tuanya',
+      nama: 'Kamar Feil malam hari — Feil duduk selonjor terpukul tidak bisa mengabaikan larangan orang tuanya',
       dunia: 'kamarFeil',
       cahaya: 'kamarMalam',
-      kamera: { dari: [-1.88, 1.52, 2.30], dariAkhir: [-2.12, 1.48, 1.95], lihat: [-2.25, 1.10, -0.55], lihatAkhir: [-2.25, 1.10, -0.55], fov: 44 },
+      kamera: { dari: [-1.80, 1.56, 2.08], dariAkhir: [-2.06, 1.50, 1.78], lihat: [-2.25, 1.04, -0.82], lihatAkhir: [-2.25, 1.04, -0.82], fov: 44 },
       tokoh: (t) => ({
         feil: {
-          pos: POS_FEIL_KASUR,
+          ...DUDUK_FEIL_KASUR,
           arah: 8,
-          duduk: 0.52,
           ekspresi: ganti(t, [[0, 'sedih'], [5.5, 'bingung'], [10.5, 'terharu']]),
           tanganKanan: urut(t, [[0, 'dagu'], [5.0, 'dada'], [10.0, 'dagu']]),
           angguk: ganti(t, [[0, 6], [6.0, 12], [11.0, 8]]),
@@ -507,12 +509,11 @@ export const CERITA = {
           label: 'Feil',
           dunia: 'kamarFeil',
           cahaya: 'kamarMalam',
-          kamera: { dari: [-2.12, 1.38, 1.48], dariAkhir: [-2.18, 1.36, 1.36], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
+          kamera: { dari: [-2.05, 1.44, 1.40], dariAkhir: [-2.12, 1.40, 1.26], lihat: [-2.25, 1.02, -0.82], lihatAkhir: [-2.25, 1.02, -0.82], fov: 44 },
           tokoh: (t) => ({
             feil: {
-              pos: POS_FEIL_KASUR,
+              ...DUDUK_FEIL_KASUR,
               arah: 8,
-              duduk: 0.52,
               ekspresi: ganti(t, [[0, 'sedih'], [6.5, 'bingung'], [9.5, 'terharu']]),
               tanganKanan: [64, 18, 22, 88],
               tanganKiri: urut(t, [[0, 'dada'], [6.2, 'depan'], [9.5, 'dada']]),
@@ -525,15 +526,14 @@ export const CERITA = {
           },
         },
         bawah: {
-          label: 'Cindy ❤️',
+          label: 'Cindy ❤️ (Cibinong)',
           dunia: 'kamarCindy',
           cahaya: 'kamarMalam',
-          kamera: { dari: [0.08, 1.34, 1.46], dariAkhir: [0.02, 1.32, 1.34], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
+          kamera: { dari: [0.12, 1.40, 1.38], dariAkhir: [0.04, 1.36, 1.24], lihat: [0.0, 1.00, -0.82], lihatAkhir: [0.0, 1.00, -0.82], fov: 44 },
           tokoh: (t) => ({
             cindy: {
-              pos: POS_CINDY_KASUR,
+              ...DUDUK_CINDY_CBG,
               arah: -8,
-              duduk: 0.48,
               ekspresi: ganti(t, [[0, 'kaget'], [4.2, 'sedih'], [6.5, 'bingung'], [10.0, 'sedih']]),
               tanganKanan: [64, 18, 22, 88],
               tanganKiri: urut(t, [[0, 'dada'], [6.4, 'depan'], [9.8, 'dada']]),
@@ -560,15 +560,14 @@ export const CERITA = {
     },
 
     {
-      nama: 'Kamar Cindy malam hari — Cindy kecewa perjalanan Natal yang dinantikan tidak sesuai rencana',
+      nama: 'Kamar Cindy Cibinong malam hari — Cindy duduk selonjor kecewa perjalanan Natal gagal',
       dunia: 'kamarCindy',
       cahaya: 'kamarMalam',
-      kamera: { dari: [0.18, 1.38, 1.92], dariAkhir: [-0.08, 1.34, 1.65], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
+      kamera: { dari: [0.22, 1.44, 1.85], dariAkhir: [-0.05, 1.38, 1.58], lihat: [0.0, 1.00, -0.82], lihatAkhir: [0.0, 1.00, -0.82], fov: 44 },
       tokoh: (t) => ({
         cindy: {
-          pos: POS_CINDY_KASUR,
+          ...DUDUK_CINDY_CBG,
           arah: -8,
-          duduk: 0.48,
           ekspresi: ganti(t, [[0, 'sedih'], [6.0, 'terharu']]),
           tanganKanan: urut(t, [[0, 'dada'], [5.5, 'dagu']]),
           angguk: ganti(t, [[0, 6], [5.5, 12]]),
@@ -591,15 +590,14 @@ export const CERITA = {
     },
 
     {
-      nama: 'Kamar Feil — Feil dengan berat hati membatalkan tiket pesawatnya',
+      nama: 'Kamar Feil — Feil duduk selonjor dengan berat hati membatalkan tiket pesawatnya',
       dunia: 'kamarFeil',
       cahaya: 'kamarMalam',
-      kamera: { dari: [-2.05, 1.48, 2.05], dariAkhir: [-2.18, 1.44, 1.82], lihat: [-2.25, 1.08, -0.55], lihatAkhir: [-2.25, 1.08, -0.55], fov: 44 },
+      kamera: { dari: [-1.98, 1.52, 1.92], dariAkhir: [-2.12, 1.48, 1.68], lihat: [-2.25, 1.04, -0.82], lihatAkhir: [-2.25, 1.04, -0.82], fov: 44 },
       tokoh: (t) => ({
         feil: {
-          pos: POS_FEIL_KASUR,
+          ...DUDUK_FEIL_KASUR,
           arah: 8,
-          duduk: 0.52,
           ekspresi: ganti(t, [[0, 'sedih'], [5.2, 'terharu']]),
           tanganKanan: urut(t, [[0, 'depan'], [4.8, 'dada']]),
           angguk: 8,
@@ -765,15 +763,14 @@ export const CERITA = {
 
     // ==================== BABAK 6: FEIL MEMBANTU MENGATUR GRABCAR & KERABAT DEKAT BANDARA ====================
     {
-      nama: 'Kamar Feil — Mendengar keadaan itu, Feil berusaha membantu sebisanya',
+      nama: 'Kamar Feil — Mendengar keadaan itu, Feil duduk selonjor berusaha membantu sebisanya',
       dunia: 'kamarFeil',
       cahaya: 'kamarPagi',
-      kamera: { dari: [-1.92, 1.50, 2.20], dariAkhir: [-2.12, 1.46, 1.92], lihat: [-2.25, 1.10, -0.55], lihatAkhir: [-2.25, 1.10, -0.55], fov: 44 },
+      kamera: { dari: [-1.85, 1.56, 2.05], dariAkhir: [-2.08, 1.50, 1.75], lihat: [-2.25, 1.04, -0.82], lihatAkhir: [-2.25, 1.04, -0.82], fov: 44 },
       tokoh: (t) => ({
         feil: {
-          pos: POS_FEIL_KASUR,
+          ...DUDUK_FEIL_KASUR,
           arah: 8,
-          duduk: 0.52,
           ekspresi: ganti(t, [[0, 'bingung'], [2.0, 'tenang']]),
           tanganKanan: urut(t, [[0, 'depan'], [2.0, 'dada']]),
           toleh: goyangToleh(t, 2, 5, 1.0),
@@ -806,12 +803,11 @@ export const CERITA = {
           label: 'Feil',
           dunia: 'kamarFeil',
           cahaya: 'kamarPagi',
-          kamera: { dari: [-2.12, 1.38, 1.48], dariAkhir: [-2.18, 1.36, 1.36], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
+          kamera: { dari: [-2.05, 1.44, 1.40], dariAkhir: [-2.12, 1.40, 1.26], lihat: [-2.25, 1.02, -0.82], lihatAkhir: [-2.25, 1.02, -0.82], fov: 44 },
           tokoh: (t) => ({
             feil: {
-              pos: POS_FEIL_KASUR,
+              ...DUDUK_FEIL_KASUR,
               arah: 8,
-              duduk: 0.52,
               ekspresi: ganti(t, [[0, 'penasaran'], [4.8, 'tenang'], [10.0, 'senang']]),
               tanganKanan: [64, 18, 22, 88],
               tanganKiri: urut(t, [[0, 'depan'], [4.8, 'dada'], [10.5, 'depan']]),
@@ -824,15 +820,14 @@ export const CERITA = {
           },
         },
         bawah: {
-          label: 'Cindy ❤️',
+          label: 'Cindy ❤️ (Cibinong)',
           dunia: 'kamarCindy',
           cahaya: 'kamarPagi',
-          kamera: { dari: [0.08, 1.34, 1.46], dariAkhir: [0.02, 1.32, 1.34], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
+          kamera: { dari: [0.12, 1.40, 1.38], dariAkhir: [0.04, 1.36, 1.24], lihat: [0.0, 1.00, -0.82], lihatAkhir: [0.0, 1.00, -0.82], fov: 44 },
           tokoh: (t) => ({
             cindy: {
-              pos: POS_CINDY_KASUR,
+              ...DUDUK_CINDY_CBG,
               arah: -8,
-              duduk: 0.48,
               ekspresi: ganti(t, [[0, 'sedih'], [5.0, 'tenang'], [11.0, 'terharu']]),
               tanganKanan: [64, 18, 22, 88],
               tanganKiri: urut(t, [[0, 'dada'], [5.5, 'depan'], [11.0, 'dada']]),
@@ -859,15 +854,14 @@ export const CERITA = {
     },
 
     {
-      nama: 'Kamar Feil — Feil memesan GrabCar & menghubungi orang tua Cindy soal kerabat dekat bandara',
+      nama: 'Kamar Feil — Feil duduk selonjor memesan GrabCar & menghubungi orang tua Cindy',
       dunia: 'kamarFeil',
       cahaya: 'kamarPagi',
-      kamera: { dari: [-1.85, 1.52, 2.30], dariAkhir: [-2.12, 1.48, 1.95], lihat: [-2.25, 1.10, -0.55], lihatAkhir: [-2.25, 1.10, -0.55], fov: 44 },
+      kamera: { dari: [-1.80, 1.56, 2.08], dariAkhir: [-2.06, 1.50, 1.78], lihat: [-2.25, 1.04, -0.82], lihatAkhir: [-2.25, 1.04, -0.82], fov: 44 },
       tokoh: (t) => ({
         feil: {
-          pos: POS_FEIL_KASUR,
+          ...DUDUK_FEIL_KASUR,
           arah: 8,
-          duduk: 0.52,
           ekspresi: ganti(t, [[0, 'tenang'], [6.5, 'senang'], [12.0, 'terharu']]),
           tanganKanan: urut(t, [[0, 'depan'], [5.5, [64, 18, 22, 88]], [13.5, 'depan']]),
           tanganKiri: urut(t, [[0, 'dada'], [6.0, 'depan'], [12.5, 'dada']]),
@@ -895,24 +889,24 @@ export const CERITA = {
 
     // ==================== BABAK 7: KEBERANGKATAN GRABCAR, TIBA DI MANADO & NATAL TERPISAH ====================
     {
-      nama: 'Komplek Cibinong — Cindy berangkat menuju bandara menggunakan GrabCar',
+      nama: 'Komplek Cibinong — Cindy berangkat menuju bandara menggunakan mobil GrabCar',
       dunia: 'komplekCibinong',
       cahaya: 'siang',
-      kamera: { dari: [-0.25, 2.02, 10.9], dariAkhir: [3.10, 2.02, 10.7], lihat: [0.25, 1.18, 2.15], lihatAkhir: [3.35, 1.18, 2.25], fov: 50 },
+      kamera: { dari: [-0.25, 2.02, 10.6], dariAkhir: [3.10, 2.02, 10.4], lihat: [0.35, 1.18, 2.25], lihatAkhir: [3.45, 1.18, 2.45], fov: 49 },
       tokoh: (t) => {
-        // Cindy berdiri di sisi trotoar kiri-tengah bersama kopernya, melambai haru, lalu masuk GrabCar yang melaju!
+        // Cindy berdiri di sisi trotoar kiri-tengah bersama kopernya, melambai haru, lalu masuk MPV putih bersih yang melaju!
         const uLaju = halus(t, 10.4, 15.2);
-        const grabX = 2.05 + uLaju * 3.1;
+        const grabX = 2.15 + uLaju * 3.1;
         return {
           cindy: t < 10.0
             ? {
-                ...jalanKe(t, 4.2, 9.6, [-0.15, 0, 1.65], [1.35, 0, 2.25], 56),
+                ...jalanKe(t, 4.2, 9.6, [-0.25, 0, 1.45], [1.25, 0, 2.20], 56),
                 ekspresi: ganti(t, [[0, 'terharu'], [4.2, 'sedih'], [7.5, 'tenang']]),
                 tanganKanan: urut(t, [[0, 'lambai'], [3.8, 'turun']]),
                 toleh: goyangToleh(t, -8, 6, 1.0),
               }
             : {
-                pos: [grabX - 0.35, 0.22, 2.45],
+                pos: [grabX - 0.35, 0.22, 3.15],
                 arah: 90,
                 duduk: 0.44,
                 ekspresi: 'terharu',
@@ -926,12 +920,12 @@ export const CERITA = {
         if (dunia?.koperCibinong) {
           dunia.koperCibinong.visible = t < 10.0;
           const uJalan = halus(t, 4.2, 9.6);
-          dunia.koperCibinong.position.set(0.42 + uJalan * 1.15, 0, 1.72 + uJalan * 0.55);
+          dunia.koperCibinong.position.set(0.32 + uJalan * 1.10, 0, 1.50 + uJalan * 0.65);
         }
         if (dunia?.grabCar) {
           dunia.grabCar.visible = true;
           const uLaju = halus(t, 10.4, 15.2);
-          dunia.grabCar.position.set(2.05 + uLaju * 3.1, 0, 2.45);
+          dunia.grabCar.position.set(2.15 + uLaju * 3.1, 0, 3.15);
         }
       },
       efek: [
@@ -1008,19 +1002,18 @@ export const CERITA = {
     },
 
     {
-      nama: 'Split-Screen Malam Natal Terpisah — Feil di Cibinong & Cindy di Manado di samping Pohon Natal',
+      nama: 'Split-Screen Malam Natal Terpisah — Feil di Cibinong & Cindy di Kamar Manado bersama Pohon Natal',
       split: {
         mode: 'ldr',
         atas: {
           label: 'Feil · Cibinong',
           dunia: 'kamarFeil',
           cahaya: 'kamarMalam',
-          kamera: { dari: [-2.12, 1.38, 1.48], dariAkhir: [-2.04, 1.40, 1.66], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
+          kamera: { dari: [-2.04, 1.46, 1.46], dariAkhir: [-1.96, 1.48, 1.64], lihat: [-2.25, 1.02, -0.82], lihatAkhir: [-2.25, 1.02, -0.82], fov: 44 },
           tokoh: (t) => ({
             feil: {
-              pos: POS_FEIL_KASUR,
+              ...DUDUK_FEIL_KASUR,
               arah: 10,
-              duduk: 0.52,
               ekspresi: ganti(t, [[0, 'sedih'], [3.6, 'terharu']]),
               tanganKanan: urut(t, [[0, 'depan'], [3.8, 'dada']]),
               toleh: goyangToleh(t, 4, 5, 0.85),
@@ -1033,14 +1026,13 @@ export const CERITA = {
         },
         bawah: {
           label: 'Cindy · Manado 🎄',
-          dunia: 'kamarCindy',
+          dunia: 'kamarCindyManado',
           cahaya: 'kamarMalam',
-          kamera: { dari: [0.16, 1.36, 1.62], dariAkhir: [0.24, 1.38, 1.78], lihat: [0.18, 1.04, -0.62], lihatAkhir: [0.18, 1.04, -0.62], fov: 46 },
+          kamera: { dari: [0.30, 1.44, 1.72], dariAkhir: [0.38, 1.46, 1.88], lihat: [0.24, 1.00, -0.88], lihatAkhir: [0.24, 1.00, -0.88], fov: 48 },
           tokoh: (t) => ({
             cindy: {
-              pos: POS_CINDY_KASUR,
+              ...DUDUK_CINDY_MDC,
               arah: -10,
-              duduk: 0.48,
               ekspresi: ganti(t, [[0, 'sedih'], [3.6, 'terharu']]),
               tanganKanan: urut(t, [[0, 'depan'], [3.8, 'dada']]),
               toleh: goyangToleh(t, -4, 5, 0.85),
@@ -1048,7 +1040,7 @@ export const CERITA = {
           }),
           gerak: (_t, { dunia, tokoh }) => {
             aturAlat(tokoh, { hpCindy: true });
-            // Pohon Natal mini menyala hangat di samping tempat tidur Cindy di Manado!
+            // Kamar Cindy Manado (terpisah dari Cibinong!) + Pohon Natal menyala bebas tembus kasur!
             if (dunia?.pohonNatal) dunia.pohonNatal.visible = true;
           },
         },

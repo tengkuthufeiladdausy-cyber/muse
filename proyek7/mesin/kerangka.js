@@ -163,11 +163,17 @@ export function buatTokoh(kunci, D) {
     let minKaki = Infinity;
     kaki.forEach((q, i) => {
       const o = i ? Math.PI : 0, a = Math.sin(lk + o) * ay, n = Math.max(0, Math.cos(lk + o)) * ay, dorong = Math.max(0, -a) * lari;
-      if (dd) {
+      if (dd && k.selonjor) {
+        // Duduk selonjor di atas kasur/lantai: kaki lurus ke depan di atas permukaan, tidak menembus kasur ke bawah!
+        const g = 0.025 * Math.sin(t * 2.0 + i * 1.8 + f);
+        q.a.rotation.set(-Math.PI / 2 - 0.04, 0, (i ? 1 : -1) * 0.09);
+        q.b.rotation.x = 0.06 + g;
+        q.c.rotation.x = 0.25;
+      } else if (dd) {
         const g = tg > (PG - paha0) * s * 1.1 ? 0.09 * Math.sin(t * 2.8 + i * 2 + f) : 0;
-        q.a.rotation.x = -Math.PI / 2; q.b.rotation.x = Math.PI / 2 + g; q.c.rotation.x = 0;
+        q.a.rotation.set(-Math.PI / 2, 0, 0); q.b.rotation.x = Math.PI / 2 + g; q.c.rotation.x = 0;
       } else {
-        q.a.rotation.x = -a * (rok ? 0.34 : 0.58 + 0.34 * lari) - n * (rok ? 0.14 : 0.28 + 0.22 * lari);
+        q.a.rotation.set(-a * (rok ? 0.34 : 0.58 + 0.34 * lari) - n * (rok ? 0.14 : 0.28 + 0.22 * lari), 0, 0);
         q.b.rotation.x = n * (rok ? 0.32 : 0.84 + 0.5 * lari) + dorong * 0.42;
         q.c.rotation.x = -(q.a.rotation.x + q.b.rotation.x) * 0.86 + a * 0.14 * ay;
         const a1 = q.a.rotation.x, a2 = a1 + q.b.rotation.x, a3 = a2 + q.c.rotation.x, yC = PG - paha0 * Math.cos(a1) - betis0 * Math.cos(a2), y1 = yC + ySep * Math.cos(a3) + zBel * Math.sin(a3), y2 = yC + ySep * Math.cos(a3) + zDep * Math.sin(a3);
@@ -175,7 +181,7 @@ export function buatTokoh(kunci, D) {
       }
     });
     if (!dd && minKaki < Infinity) { const batas = p[1] - minKaki * s; if (akar.position.y < batas) akar.position.y = batas; }
-    if (rok) { rA.rotation.x = dd ? -Math.PI / 2 : 0.05 * Math.sin(lk) * ay; rB.rotation.x = dd ? Math.PI / 2 : -0.06 * Math.sin(lk) * ay; }
+    if (rok) { rA.rotation.x = dd ? -Math.PI / 2 : 0.05 * Math.sin(lk) * ay; rB.rotation.x = dd ? (k.selonjor ? 0.06 : Math.PI / 2) : -0.06 * Math.sin(lk) * ay; }
     tangan.forEach((q, i) => {
       const v = pose(i ? k.tanganKiri : k.tanganKanan);
       const ayunLengan = Math.sin(lk + (i ? 0 : Math.PI)) * ay * (38 + 24 * lari);
