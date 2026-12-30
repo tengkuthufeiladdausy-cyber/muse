@@ -25,8 +25,9 @@ async function ffmpeg() { if (process.env.FFMPEG) return process.env.FFMPEG; if 
 const isGpu = process.env.GPU_RENDER === '1';
 const isHeaded = process.env.GPU_HEADED === '1';
 const browserArgs = () => {
-  if (!isGpu) return ['--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'];
-  const backend = process.env.GPU_BACKEND || 'gl';
+  if (!isGpu) return ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--no-sandbox', '--disable-dev-shm-usage'];
+  const backend = process.env.GPU_BACKEND || 'gl-egl';
+  if (backend === 'swiftshader') return ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-dev-shm-usage'];
   const baseGpu = ['--enable-webgl', '--ignore-gpu-blocklist', '--disable-gpu-sandbox', '--no-sandbox', '--disable-dev-shm-usage', ...(isHeaded ? ['--ozone-platform=x11'] : [])];
   if (backend === 'gl') return ['--use-gl=angle', '--use-angle=gl', ...baseGpu];
   if (backend === 'vulkan') return ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', ...baseGpu];
@@ -36,16 +37,20 @@ const browserArgs = () => {
   return ['--use-gl=angle', '--use-angle=egl', ...baseGpu];
 };
 const browserChannels = () => {
-  // Di Playwright, channel:'chromium' hanya untuk --headless=new; untuk mode headed (Xvfb) pakai {} (full Chromium)!
-  if (isGpu && isHeaded) return [{}, { channel: 'chrome' }];
-  if (isGpu) return [{ channel: 'chromium' }, { channel: 'chrome' }, {}];
+  const ch = process.env.GPU_CHANNEL;
+  if (ch === 'chrome') return [{ channel: 'chrome' }, { channel: 'chromium' }, {}];
+  if (ch === 'chromium') return [{ channel: 'chromium' }, { channel: 'chrome' }, {}];
+  if (ch === 'default') return [{}, { channel: 'chrome' }];
+  if (isGpu && isHeaded) return [{ channel: 'chrome' }, {}];
+  if (isGpu) return [{ channel: 'chrome' }, { channel: 'chromium' }, {}];
   return [{ channel: 'chrome' }, { channel: 'chromium' }, { channel: 'msedge' }, {}];
 };
 const launchBrowser = async (pw) => {
   const args = browserArgs();
-  const extra = isGpu
-    ? { headless: !isHeaded, ignoreDefaultArgs: ['--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'] }
-    : {};
+  const useSwift = !isGpu || process.env.GPU_BACKEND === 'swiftshader';
+  const extra = useSwift
+    ? {}
+    : { headless: !isHeaded, ignoreDefaultArgs: ['--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'] };
   let salah;
   for (const o of browserChannels()) {
     try { return await pw.chromium.launch({ ...o, ...extra, args }); } catch (e) { salah = e; }
