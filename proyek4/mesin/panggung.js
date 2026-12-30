@@ -9,8 +9,8 @@ import { halus } from './gerak.js';
 
 const kurang = kurangGaya(); if (kurang.length) throw new Error('Gaya belum lengkap. Isi dulu di gaya.js:\n- ' + kurang.join('\n- '));
 if (!Object.keys(KARAKTER).length) throw new Error('Gaya sudah siap. Berikutnya: buat SATU karakter template di karakter.js.');
-const CEPAT = location.search.includes('cepat'), [W0, H0] = GAYA.ukuran, W = CEPAT ? Math.round(W0 / 2) : W0, H = CEPAT ? Math.round(H0 / 2) : H0, FPS = CEPAT ? 15 : 30, kanvas = document.getElementById('c'), x = kanvas.getContext('2d'); kanvas.width = W; kanvas.height = H;
-const R = new THREE.WebGLRenderer({ antialias: !GAYA.piksel && !CEPAT, preserveDrawingBuffer: true }); R.shadowMap.enabled = GAYA.bahan !== 'datar'; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
+const CEPAT = location.search.includes('cepat'), NO_AA = location.search.includes('noaa'), [W0, H0] = GAYA.ukuran, W = CEPAT ? Math.round(W0 / 2) : W0, H = CEPAT ? Math.round(H0 / 2) : H0, FPS = CEPAT ? 15 : 30, kanvas = document.getElementById('c'), x = kanvas.getContext('2d'); kanvas.width = W; kanvas.height = H;
+const R = new THREE.WebGLRenderer({ antialias: !GAYA.piksel && !CEPAT && !NO_AA, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); R.shadowMap.enabled = GAYA.bahan !== 'datar'; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05; R.outputColorSpace = THREE.SRGBColorSpace;
 const dunia = new THREE.Scene(), kam = new THREE.PerspectiveCamera(35, W / H, 0.05, 220), langit = new THREE.HemisphereLight(), surya = new THREE.DirectionalLight(), rim = new THREE.DirectionalLight(), titik = new THREE.PointLight('#ffffff', 0, 12, 1.15);
 surya.castShadow = true; surya.shadow.mapSize.set(CEPAT ? 512 : 1024, CEPAT ? 512 : 1024); Object.assign(surya.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.5, far: 65 }); surya.shadow.bias = -0.00035; surya.shadow.normalBias = 0.035; surya.shadow.radius = 4.2; dunia.add(langit, surya, surya.target, rim, rim.target, titik);
 const NETRAL = { langit: ['#d9d9d9', '#f2f2f2'], sekitar: ['#ffffff', '#b8b8b8', 1.9], surya: ['#ffffff', 1.5, [2.5, 6, 6]], awanLangit: 'polos' };
@@ -126,19 +126,91 @@ function terangi(C, lihat, tt) {
   rim.color.set(rC[0]); rim.intensity = rC[1]; rim.target.position.set(lihat[0], 1, lihat[2]); rim.position.set(lihat[0] + rC[2][0], rC[2][1], lihat[2] + rC[2][2]);
   if (C.titik) { titik.color.set(C.titik[0]); titik.intensity = C.titik[1]; titik.position.set(...(tt || C.titik[2])); } else titik.intensity = 0;
 }
+// Salin hasil WebGL ke kanvas 2D (tahan bug blank-hitam GPU headless Linux ANGLE/EGL!)
+let _salinMode = 0; // 0=uji, 1=drawImage langsung, 2=gl.readPixels, 3=offscreen WebGLRenderTarget
+const _glCan = document.createElement('canvas'), _glCtx = _glCan.getContext('2d');
+let _glBuf = null, _glImg = null, _rt = null;
+const _srgbLut = new Uint8Array(256);
+for (let i = 0; i < 256; i++) { const v = i / 255; _srgbLut[i] = Math.min(255, Math.round((v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055) * 255)); }
+function _adaPiksel(arr) {
+  const step = Math.max(4, Math.floor(arr.length / 4 / 240)) * 4;
+  for (let i = 0; i < arr.length; i += step) if ((arr[i] | arr[i + 1] | arr[i + 2]) > 8) return true;
+  return false;
+}
+function _tulisGlBuf(x2, X, Y, w, h, n, m, toSrgb = false) {
+  if (_glCan.width !== n || _glCan.height !== m) { _glCan.width = n; _glCan.height = m; _glImg = _glCtx.createImageData(n, m); }
+  const dst = _glImg.data, row = n * 4;
+  if (!toSrgb) {
+    for (let y = 0; y < m; y++) dst.set(_glBuf.subarray((m - 1 - y) * row, (m - y) * row), y * row);
+  } else {
+    for (let y = 0; y < m; y++) {
+      let s0 = (m - 1 - y) * row, d0 = y * row;
+      for (let k = 0; k < row; k += 4) {
+        dst[d0 + k] = _srgbLut[_glBuf[s0 + k]];
+        dst[d0 + k + 1] = _srgbLut[_glBuf[s0 + k + 1]];
+        dst[d0 + k + 2] = _srgbLut[_glBuf[s0 + k + 2]];
+        dst[d0 + k + 3] = 255;
+      }
+    }
+  }
+  _glCtx.putImageData(_glImg, 0, 0);
+  x2.drawImage(_glCan, X, Y, w, h);
+}
+function _renderKeRT(n, m) {
+  if (!_rt || _rt.width !== n || _rt.height !== m) { _rt?.dispose(); _rt = new THREE.WebGLRenderTarget(n, m, { type: THREE.UnsignedByteType, depthBuffer: true }); }
+  if (!_glBuf || _glBuf.length !== n * m * 4) _glBuf = new Uint8Array(n * m * 4);
+  R.setRenderTarget(_rt);
+  R.render(dunia, kam);
+  R.readRenderTargetPixels(_rt, 0, 0, n, m, _glBuf);
+  R.setRenderTarget(null);
+}
 function potret(x2, X, Y, w, h) {
   const n = GAYA.piksel ? Math.max(24, Math.round(GAYA.piksel * w / W)) : w, m = Math.round(n * h / w);
   if (R.domElement.width !== n || R.domElement.height !== m) { R.setPixelRatio(1); R.setSize(n, m, false); }
   kam.aspect = w / h; kam.updateProjectionMatrix();
-  R.render(dunia, kam);
   x2.imageSmoothingEnabled = !GAYA.piksel;
-  x2.drawImage(R.domElement, X, Y, w, h);
+  if (_salinMode === 3) {
+    _renderKeRT(n, m);
+    _tulisGlBuf(x2, X, Y, w, h, n, m, true);
+  } else {
+    R.render(dunia, kam);
+    if (_salinMode === 2) {
+      const gl = R.getContext();
+      if (!_glBuf || _glBuf.length !== n * m * 4) _glBuf = new Uint8Array(n * m * 4);
+      gl.readPixels(0, 0, n, m, gl.RGBA, gl.UNSIGNED_BYTE, _glBuf);
+      _tulisGlBuf(x2, X, Y, w, h, n, m, false);
+    } else {
+      x2.drawImage(R.domElement, X, Y, w, h);
+      if (_salinMode === 0 && w >= 64 && h >= 64) {
+        if (_adaPiksel(x2.getImageData(X, Y, w, h).data)) {
+          _salinMode = 1;
+        } else {
+          // Tier 2: cek apakah gl.readPixels default framebuffer punya gambar GPU
+          const gl = R.getContext();
+          gl.finish();
+          if (!_glBuf || _glBuf.length !== n * m * 4) _glBuf = new Uint8Array(n * m * 4);
+          gl.readPixels(0, 0, n, m, gl.RGBA, gl.UNSIGNED_BYTE, _glBuf);
+          if (_adaPiksel(_glBuf)) {
+            _salinMode = 2;
+            _tulisGlBuf(x2, X, Y, w, h, n, m, false);
+          } else {
+            // Tier 3: default framebuffer EGL kosong -> render via offscreen WebGLRenderTarget!
+            _renderKeRT(n, m);
+            if (_adaPiksel(_glBuf)) {
+              _salinMode = 3;
+              _tulisGlBuf(x2, X, Y, w, h, n, m, true);
+            }
+          }
+        }
+      }
+    }
+  }
   // Emissive Bloom pasca-render lembut (bright-pass soft-knee + dual-radius blur screen blend)
   if (_bloomKuat > 0.01 && !GAYA.piksel && w >= 160) {
     const bw = Math.max(48, Math.round(w / 6)), bh = Math.max(48, Math.round(h / 6));
     if (_bCanA.width !== bw || _bCanA.height !== bh) { _bCanA.width = _bCanB.width = bw; _bCanA.height = _bCanB.height = bh; }
     _bCtxA.clearRect(0, 0, bw, bh);
-    _bCtxA.drawImage(R.domElement, 0, 0, bw, bh);
+    _bCtxA.drawImage(_salinMode >= 2 ? _glCan : R.domElement, 0, 0, bw, bh);
     const img = _bCtxA.getImageData(0, 0, bw, bh), d = img.data, thr = _bloomAmbang * 255, inv = 1 / Math.max(1, 255 - thr);
     for (let i = 0; i < d.length; i += 4) {
       const luma = 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];

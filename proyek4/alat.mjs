@@ -29,6 +29,7 @@ const browserArgs = () => {
   const baseGpu = ['--enable-webgl', '--ignore-gpu-blocklist', '--disable-gpu-sandbox', '--no-sandbox', '--disable-dev-shm-usage'];
   if (backend === 'vulkan') return ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', ...baseGpu];
   if (backend === 'gl-egl') return ['--use-gl=angle', '--use-angle=gl-egl', ...baseGpu];
+  if (backend === 'gles-egl') return ['--use-gl=angle', '--use-angle=gles-egl', ...baseGpu];
   if (backend === 'desktop') return ['--use-gl=egl', ...baseGpu];
   return ['--use-gl=angle', '--use-angle=egl', ...baseGpu];
 };
@@ -40,7 +41,7 @@ let browser; async function bukaBrowser() {
   return browser;
 }
 async function halaman(perluCerita, cepat = false) {
-  await bukaBrowser(); const h = await browser.newPage(); await h.goto(`http://127.0.0.1:${await buka(0)}/mesin/index.html?alat${cepat ? '&cepat' : ''}`); await h.waitForFunction(() => window.siap || window.galat, null, { timeout: 90000 }); const g = await h.evaluate(() => window.galat); if (g) throw new Error(g.replace(/^Uncaught Error: /, '')); if (perluCerita) { const b = await h.evaluate(() => window.CB.belumSiap()); if (b.length) throw new Error('Cerita belum siap:\n- ' + b.join('\n- ')); } return h;
+  await bukaBrowser(); const h = await browser.newPage(); const q = `?alat${cepat ? '&cepat' : ''}${process.env.GPU_NOAA === '1' ? '&noaa' : ''}`; await h.goto(`http://127.0.0.1:${await buka(0)}/mesin/index.html${q}`); await h.waitForFunction(() => window.siap || window.galat, null, { timeout: 90000 }); const g = await h.evaluate(() => window.galat); if (g) throw new Error(g.replace(/^Uncaught Error: /, '')); if (perluCerita) { const b = await h.evaluate(() => window.CB.belumSiap()); if (b.length) throw new Error('Cerita belum siap:\n- ' + b.join('\n- ')); } return h;
 }
 const simpan = (nama, u) => { fs.writeFileSync(path.join(SINI, nama), Buffer.from(u.split(',')[1], 'base64')); console.log('Selesai: ' + nama); };
 async function periksa(h) { const r = await h.evaluate(() => window.CB.periksa()); console.log(`${r.shot} shot, ${r.detik.toFixed(1)} detik.`); console.log(r.catatan.length ? r.catatan.map((c) => '- ' + c).join('\n') : 'Tidak ada catatan.'); return r; }
