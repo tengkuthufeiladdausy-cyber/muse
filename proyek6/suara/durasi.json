@@ -155,11 +155,17 @@
   "ubah": 1798606154501,
   "teks": "Buat Feil, semua itu terasa seperti bagian dari kehidupan yang ingin dia jalani bersama Cindy."
  },
- "27_narator": {
-  "nama": "27_narator.mp3",
-  "detik": 13.01,
-  "ubah": 1798606155365,
-  "teks": "Namun, waktu kebersamaan mereka di Cibinong tidak berlangsung selamanya. Cindy harus kembali ke Manado, dan sejak saat itu, hubungan mereka akan memasuki babak baru hubungan jarak jauh."
+ "27a_narator": {
+  "nama": "27a_narator.mp3",
+  "detik": 7.01,
+  "ubah": 1798607678602,
+  "teks": "Namun, waktu kebersamaan mereka di Cibinong tidak berlangsung selamanya. Cindy harus kembali ke Manado,"
+ },
+ "27b_narator": {
+  "nama": "27b_narator.mp3",
+  "detik": 5.86,
+  "ubah": 1798607679122,
+  "teks": "dan sejak saat itu, hubungan mereka akan memasuki babak baru hubungan jarak jauh."
  },
  "bgm_part03": {
   "nama": "bgm_part03.mp3",

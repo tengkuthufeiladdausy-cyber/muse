@@ -360,14 +360,13 @@ export function buatDuniaPart3(helpers) {
         menaraAtap.position.set(0, 9.95, -4.95);
         akar.add(menaraAtap);
 
-        // Salib Besar di puncak menara + Salib Emas Hangat di fasad & portico pintu gereja (jelas terlihat di kamera 9:16!)
+        // Salib puncak menara lonceng (hanya untuk siluet langit tinggi)
         pasang(akar, [0.16, 1.35, 0.16], '#f2cc6e', [0, 11.45, -4.95], { sudut: 0.02, sinar: true });
         pasang(akar, [0.82, 0.16, 0.16], '#f2cc6e', [0, 11.72, -4.95], { sudut: 0.02, sinar: true });
-        pasang(akar, [0.18, 1.65, 0.14], '#e8bd5c', [0, 5.55, -4.16], { sudut: 0.02, sinar: true });
-        pasang(akar, [1.05, 0.18, 0.14], '#e8bd5c', [0, 5.88, -4.16], { sudut: 0.02, sinar: true });
-        // Salib Emas Elegan tepat di atas portico pintu masuk (y = 3.55 -> selalu tampil jelas saat medium shot!)
-        pasang(akar, [0.12, 0.92, 0.10], '#f5cf6e', [0, 3.68, -3.44], { sudut: 0.02, sinar: true });
-        pasang(akar, [0.60, 0.12, 0.10], '#f5cf6e', [0, 3.88, -3.44], { sudut: 0.02, sinar: true });
+
+        // SATU Salib Emas konsisten & utuh (tanpa salib ganda / tiang terpotong!) tepat di atas pintu gereja (y = 3.38)
+        pasang(akar, [0.11, 0.84, 0.08], '#f5cf6e', [0, 3.38, -3.50], { sudut: 0.02, sinar: true });
+        pasang(akar, [0.54, 0.11, 0.08], '#f5cf6e', [0, 3.55, -3.50], { sudut: 0.02, sinar: true });
 
         // Pintu Kayu Ganda Gereja + Bingkai Batu & Kanopi Portico
         terapkanPBR(pasang(akar, [2.45, 2.75, 0.22], '#5e3c28', [0, 1.78, -4.28], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.48 });
@@ -375,9 +374,9 @@ export function buatDuniaPart3(helpers) {
         for (const hx of [-0.18, 0.18]) pasang(akar, [0.05, 0.36, 0.06], '#e6c36e', [hx, 1.62, -4.14], { sudut: 0.1 });
         // 2 Pilar portico kiri-kanan pintu
         for (const px of [-1.72, 1.72]) {
-          terapkanPBR(pasang(akar, [0.34, 3.65, 0.34], '#efe8dc', [px, 2.15, -3.85], { sudut: 0, peta: tex.plesterKrem }), 'plester', { normalScale: 0.35 });
+          terapkanPBR(pasang(akar, [0.34, 3.85, 0.34], '#efe8dc', [px, 2.15, -3.85], { sudut: 0, peta: tex.plesterKrem }), 'plester', { normalScale: 0.35 });
         }
-        pasang(akar, [4.0, 0.30, 1.05], '#e6dccb', [0, 3.98, -3.98], { sudut: 0.02 });
+        pasang(akar, [4.0, 0.30, 1.05], '#e6dccb', [0, 4.08, -3.98], { sudut: 0.02 });
 
         // Jendela Kaca Patri Warna-Warni Lembut di kiri & kanan pintu (biru langit, emas, mawar hangat!)
         for (const jx of [-3.35, 3.35]) {
@@ -478,67 +477,68 @@ export function buatDuniaPart3(helpers) {
       },
     },
 
-    // ==================== 6. TERMINAL KEBERANGKATAN BANDARA (CINDY KEMBALI KE MANADO) ====================
-    bandaraKeberangkatan: {
+    // ==================== 6. BANDARA JAKARTA — TERMINAL 3 SOEKARNO-HATTA (CGK) ====================
+    bandaraJakarta: {
       cahaya: ['sore', 'pagi', 'siang'],
-      kamera: { dari: [0.0, 1.72, 5.25], lihat: [0.0, 1.25, -0.5], fov: 48 },
+      kamera: { dari: [0.0, 1.68, 4.95], lihat: [0.0, 1.25, -0.5], fov: 48 },
       berdiri: [0, 0, 1.0],
       bangun: ({ akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
         const tex = buatTekstur(teksturKanvas);
 
-        // Lantai Terrazzo Bandara Mengilap + Dinding Kaca Raksasa menghadap Apron Pesawat!
-        terapkanPBR(pasang(akar, [22, 0.2, 16], '#ebe8e1', [0, -0.1, -1.5], { sudut: 0, garis: false, peta: tex.keramik }), 'keramik', { normalScale: 0.28, roughness: 0.30 });
-        pasangRefleksiLantai(akar, [20, 14], [0, 0.005, -1.5], { warna: '#d8e4f0', opasitas: 0.24 });
-        // Balok-balok lengkung atap terminal modern
-        pasang(akar, [22, 0.25, 16], '#f2f4f8', [0, 5.65, -1.5], { sudut: 0, garis: false });
-        for (let bx = -8; bx <= 8; bx += 4) {
-          pasang(akar, [0.34, 5.8, 0.34], '#d0d7e2', [bx, 2.8, -6.2], { sudut: 0 });
-          pasang(akar, [0.24, 0.32, 14], '#dce2ec', [bx, 5.45, -1.5], { sudut: 0, garis: false });
+        // Lantai Terrazzo Mengilap Terminal 3 CGK + Langit-langit Kisi Kayu Hangat Ikonik Soekarno-Hatta!
+        terapkanPBR(pasang(akar, [24, 0.2, 16], '#efeae2', [0, -0.1, -1.5], { sudut: 0, garis: false, peta: tex.keramik }), 'keramik', { normalScale: 0.26, roughness: 0.28 });
+        pasangRefleksiLantai(akar, [22, 14], [0, 0.005, -1.5], { warna: '#dde7f2', opasitas: 0.26 });
+        pasang(akar, [24, 0.24, 16], '#f5f2ec', [0, 5.75, -1.5], { sudut: 0, garis: false });
+        // Kisi-kisi plafon kayu hangat modern khas Terminal 3 Soekarno-Hatta Jakarta
+        for (let wx = -8.5; wx <= 8.5; wx += 1.7) {
+          terapkanPBR(pasang(akar, [0.22, 0.26, 14.5], '#ffffff', [wx, 5.52, -1.5], { sudut: 0, garis: false, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+        }
+        // Pilar baja tinggi & pot tanaman tropis khas Terminal 3 Jakarta
+        for (const bx of [-7.2, -3.6, 3.6, 7.2]) {
+          pasang(akar, [0.36, 5.8, 0.36], '#d2d8e2', [bx, 2.85, -6.1], { sudut: 0 });
+        }
+        for (const tx of [-3.3, 3.3]) {
+          pasang(akar, [0.76, 0.56, 0.76], '#e8dfd4', [tx, 0.28, -3.6], { sudut: 0.05 });
+          terapkanSSS(pasang(akar, [1.05, 1.15, 1.05], '#427d46', [tx, 1.05, -3.6], { bentuk: 'bulat', sudut: 0.85 }), { warnaSSS: '#9bd462', intensitas: 0.22 });
         }
 
-        // Jendela Kaca Besar Terminal (z = -6.3) + PESAWAT TERBANG 3D DI LUAR APRON!
-        const kc = pasang(akar, [20, 5.2, 0.05], '#cce8fa', [0, 2.75, -6.35], { sudut: 0, garis: false, bayang: false });
+        // Dinding Kaca Raksasa Apron CGK + Pesawat Komersial 3D Parkir di Luar!
+        const kc = pasang(akar, [22, 5.2, 0.05], '#cce8fa', [0, 2.75, -6.35], { sudut: 0, garis: false, bayang: false });
         kc.material = bahanKacaRefraksi('#cce8fa', 0.18);
-        // Aspal landasan apron luar
         terapkanPBR(pasang(akar, [46, 0.2, 22], '#ffffff', [0, -0.18, -17.5], { sudut: 0, garis: false, peta: tex.aspal }), 'aspal', { normalScale: 0.7 });
-        // Pesawat 3D Komersial Parkir di Apron (terlihat jelas dari kaca terminal!)
         const psw = kelompok();
-        psw.position.set(1.2, 1.85, -14.8);
-        psw.rotation.y = 0.28;
+        psw.position.set(1.0, 1.85, -14.8);
+        psw.rotation.y = 0.24;
         akar.add(psw);
-        pasang(psw, [11.5, 1.65, 1.65], '#ffffff', [0, 0, 0], { bentuk: 'kapsul', sudut: 0.45 }); // badan pesawat (rotZ?) -> pakai box kapsul memanjang X
-        // Perbaiki orientasi badan pesawat memanjang X:
         const badanPsw = new THREE.Mesh(new THREE.CapsuleGeometry(0.88, 9.2, 8, 14), new THREE.MeshStandardMaterial({ color: '#f7f9fc', roughness: 0.35 }));
         badanPsw.rotation.z = Math.PI / 2;
         psw.add(badanPsw);
-        pasang(psw, [2.4, 0.14, 9.8], '#e4ebf5', [0.2, -0.22, 0], { sudut: 0.04 }); // sayap utama
-        pasang(psw, [1.8, 2.45, 0.18], '#245ca8', [-4.6, 1.42, 0], { sudut: 0.08 }); // ekor biru maskapai!
-        pasang(psw, [0.95, 0.12, 3.6], '#dfe7f2', [-4.8, 0.28, 0], { sudut: 0.04 }); // sayap ekor
-        pasang(psw, [1.4, 0.62, 0.62], '#cfd8e6', [0.5, -0.62, 2.3], { bentuk: 'silinder', sudut: 0.3 }); // mesin kiri
+        pasang(psw, [2.4, 0.14, 9.8], '#e4ebf5', [0.2, -0.22, 0], { sudut: 0.04 });
+        pasang(psw, [1.8, 2.45, 0.18], '#1b5da6', [-4.6, 1.42, 0], { sudut: 0.08 });
+        pasang(psw, [0.95, 0.12, 3.6], '#dfe7f2', [-4.8, 0.28, 0], { sudut: 0.04 });
+        pasang(psw, [1.4, 0.62, 0.62], '#cfd8e6', [0.5, -0.62, 2.3], { bentuk: 'silinder', sudut: 0.3 });
 
-        // Papan Petunjuk Keberangkatan Gantung "KEBERANGKATAN · MANADO (MDC) · GATE B4" (pas 100% di 9:16!)
-        for (const gx of [-1.25, 1.25]) pasang(akar, [0.06, 1.5, 0.06], '#626d7d', [gx, 4.90, -2.5], { sudut: 0, garis: false });
-        pasang(akar, [3.48, 1.08, 0.14], '#1a2740', [0, 3.78, -2.5], { sudut: 0.04 });
-        gambarDi(akar, [3.34, 0.94], (c, w, h) => {
-          c.fillStyle = '#152238'; c.fillRect(0, 0, w, h);
+        // Papan Gantung Besar "SOEKARNO-HATTA · JAKARTA (CGK) | TERMINAL 3 · KEBERANGKATAN MANADO (MDC)"
+        for (const gx of [-1.25, 1.25]) pasang(akar, [0.06, 1.5, 0.06], '#626d7d', [gx, 4.90, -2.4], { sudut: 0, garis: false });
+        pasang(akar, [3.56, 1.18, 0.14], '#172338', [0, 3.74, -2.4], { sudut: 0.04 });
+        gambarDi(akar, [3.42, 1.04], (c, w, h) => {
+          c.fillStyle = '#132036'; c.fillRect(0, 0, w, h);
           c.fillStyle = '#f5c542'; c.fillRect(0, 0, w, 16);
-          c.fillStyle = '#f5c542'; c.font = 'bold 42px Arial'; c.textAlign = 'center';
-          c.fillText('✈  KEBERANGKATAN · GATE B4', w / 2, 76);
-          c.fillStyle = '#ffffff'; c.font = 'bold 58px Arial';
-          c.fillText('MANADO (MDC)', w / 2, 148);
+          c.fillStyle = '#f5c542'; c.font = 'bold 38px Arial'; c.textAlign = 'center';
+          c.fillText('✈  BANDARA JAKARTA (CGK) · T3', w / 2, 72);
+          c.fillStyle = '#ffffff'; c.font = 'bold 54px Arial';
+          c.fillText('TUJUAN: MANADO (MDC)', w / 2, 142);
           c.fillStyle = '#6cf0a2'; c.font = 'bold 34px Arial';
-          c.fillText('●  BOARDING', w / 2, 198);
-        }, [0, 3.78, -2.41]);
+          c.fillText('GATE B4  ·  ● BOARDING', w / 2, 198);
+        }, [0, 3.74, -2.31]);
 
-        // Pembatas jalur antrean gate (tiang stanchion di belakang z = -2.2)
+        // Pembatas jalur antrean gate + kursi tunggu modern
         for (const sx of [-4.2, -2.4, 2.4, 4.2]) {
           pasang(akar, [0.08, 0.92, 0.08], '#3b4252', [sx, 0.46, -2.2], { bentuk: 'silinder', sudut: 0.2 });
           pasang(akar, [0.30, 0.05, 0.30], '#2c3240', [sx, 0.03, -2.2], { bentuk: 'silinder', sudut: 0.2 });
         }
-        pasang(akar, [1.8, 0.07, 0.03], '#2b5ea8', [-3.3, 0.82, -2.2], { sudut: 0, garis: false });
-        pasang(akar, [1.8, 0.07, 0.03], '#2b5ea8', [3.3, 0.82, -2.2], { sudut: 0, garis: false });
-
-        // Deretan kursi tunggu bandara di samping kiri (z = 1.8)
+        pasang(akar, [1.8, 0.07, 0.03], '#1e60a8', [-3.3, 0.82, -2.2], { sudut: 0, garis: false });
+        pasang(akar, [1.8, 0.07, 0.03], '#1e60a8', [3.3, 0.82, -2.2], { sudut: 0, garis: false });
         for (let k = 0; k < 3; k++) {
           pasang(akar, [0.62, 0.08, 0.50], '#3c5273', [-4.6 + k * 0.72, 0.42, 0.65], { sudut: 0.04 });
           pasang(akar, [0.62, 0.46, 0.08], '#3c5273', [-4.6 + k * 0.72, 0.68, 0.42], { sudut: 0.04 });
@@ -546,13 +546,12 @@ export function buatDuniaPart3(helpers) {
 
         // Koper Roda Pastel Cindy (animatable via dunia.koperCindy!)
         const koperCindy = kelompok();
-        koperCindy.position.set(0.95, 0, 1.05);
+        koperCindy.position.set(0.45, 0, 1.05);
         akar.add(koperCindy);
-        pasang(koperCindy, [0.42, 0.62, 0.24], '#e89ba8', [0, 0.36, 0], { sudut: 0.08 }); // badan koper pink-pastel
+        pasang(koperCindy, [0.42, 0.62, 0.24], '#e89ba8', [0, 0.36, 0], { sudut: 0.08 });
         pasang(koperCindy, [0.38, 0.04, 0.26], '#d17b8a', [0, 0.44, 0], { sudut: 0.04, garis: false });
         pasang(koperCindy, [0.38, 0.04, 0.26], '#d17b8a', [0, 0.28, 0], { sudut: 0.04, garis: false });
         for (const wx of [-0.14, 0.14]) pasang(koperCindy, [0.07, 0.07, 0.07], '#262a33', [wx, 0.04, 0], { bentuk: 'silinder', sudut: 0.3 });
-        // Gagang tarik koper
         for (const tx of [-0.10, 0.10]) pasang(koperCindy, [0.025, 0.44, 0.025], '#c2cad6', [tx, 0.88, 0], { sudut: 0 });
         pasang(koperCindy, [0.24, 0.05, 0.04], '#2c313b', [0, 1.10, 0], { sudut: 0.04 });
 
@@ -560,7 +559,7 @@ export function buatDuniaPart3(helpers) {
           pasangSinarVolumetrik(akar, [1.5, 4.6, -4.2], { lebar: 6.0, tinggi: 10.5, warna: '#ffd4a3', opasitas: 0.18, miringZ: 0.22, miringX: -0.15 }),
         ];
 
-        // 2 Penumpang bandara berjalan tenang di belakang
+        // Penumpang bandara berjalan tenang di koridor belakang
         resetPenghitungWarga();
         const warga = [];
         tambahWargaKe(warga, akar, { seed: 3401, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [-5.2, 0, -4.2], 90, { mode: 'jalan', sumbu: 'x', awal: -5.2, batasA: -8.5, batasB: 8.5, kec: 1.05, fasa: 0.2 });
@@ -568,11 +567,85 @@ export function buatDuniaPart3(helpers) {
         gerakWarga(warga, 0);
 
         const bagian = { koperCindy, sinar, warga };
-        _bagian.bandaraKeberangkatan = bagian;
+        _bagian.bandaraJakarta = bagian;
         return bagian;
       },
       gerak(T) {
-        const b = _bagian.bandaraKeberangkatan;
+        const b = _bagian.bandaraJakarta;
+        if (!b) return;
+        gerakSinarVolumetrik(b.sinar, T);
+        gerakWarga(b.warga, T);
+      },
+    },
+
+    // ==================== 7. BANDARA MANADO — SAM RATULANGI (MDC) [DISIAPKAN UNTUK PART SELANJUTNYA!] ====================
+    bandaraManado: {
+      cahaya: ['siang', 'pagi', 'sore'],
+      kamera: { dari: [0.0, 1.72, 5.25], lihat: [0.0, 1.25, -0.5], fov: 48 },
+      berdiri: [0, 0, 1.0],
+      bangun: ({ akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        terapkanPBR(pasang(akar, [22, 0.2, 16], '#eceae3', [0, -0.1, -1.5], { sudut: 0, garis: false, peta: tex.keramik }), 'keramik', { normalScale: 0.28, roughness: 0.30 });
+        pasangRefleksiLantai(akar, [20, 14], [0, 0.005, -1.5], { warna: '#d4ebf2', opasitas: 0.24 });
+        pasang(akar, [22, 0.25, 16], '#f2f6f8', [0, 5.65, -1.5], { sudut: 0, garis: false });
+        for (let bx = -8; bx <= 8; bx += 4) {
+          pasang(akar, [0.34, 5.8, 0.34], '#c8d6df', [bx, 2.8, -6.2], { sudut: 0 });
+          pasang(akar, [0.24, 0.32, 14], '#d6e3eb', [bx, 5.45, -1.5], { sudut: 0, garis: false });
+        }
+
+        const kc = pasang(akar, [20, 5.2, 0.05], '#c9ecfa', [0, 2.75, -6.35], { sudut: 0, garis: false, bayang: false });
+        kc.material = bahanKacaRefraksi('#c9ecfa', 0.18);
+        terapkanPBR(pasang(akar, [46, 0.2, 22], '#ffffff', [0, -0.18, -17.5], { sudut: 0, garis: false, peta: tex.aspal }), 'aspal', { normalScale: 0.7 });
+        const psw = kelompok();
+        psw.position.set(-1.4, 1.85, -14.8);
+        psw.rotation.y = -0.22;
+        akar.add(psw);
+        const badanPsw = new THREE.Mesh(new THREE.CapsuleGeometry(0.88, 9.2, 8, 14), new THREE.MeshStandardMaterial({ color: '#f7f9fc', roughness: 0.35 }));
+        badanPsw.rotation.z = Math.PI / 2;
+        psw.add(badanPsw);
+        pasang(psw, [2.4, 0.14, 9.8], '#e4ebf5', [0.2, -0.22, 0], { sudut: 0.04 });
+        pasang(psw, [1.8, 2.45, 0.18], '#0e7c86', [-4.6, 1.42, 0], { sudut: 0.08 });
+        pasang(psw, [0.95, 0.12, 3.6], '#dfe7f2', [-4.8, 0.28, 0], { sudut: 0.04 });
+
+        // Papan Kedatangan Sam Ratulangi Manado (MDC)
+        for (const gx of [-1.25, 1.25]) pasang(akar, [0.06, 1.5, 0.06], '#5a727a', [gx, 4.90, -2.5], { sudut: 0, garis: false });
+        pasang(akar, [3.56, 1.12, 0.14], '#103b45', [0, 3.76, -2.5], { sudut: 0.04 });
+        gambarDi(akar, [3.42, 0.98], (c, w, h) => {
+          c.fillStyle = '#0f3f4a'; c.fillRect(0, 0, w, h);
+          c.fillStyle = '#f2c14e'; c.fillRect(0, 0, w, 16);
+          c.fillStyle = '#f2c14e'; c.font = 'bold 36px Arial'; c.textAlign = 'center';
+          c.fillText('✈  BANDARA SAM RATULANGI', w / 2, 74);
+          c.fillStyle = '#ffffff'; c.font = 'bold 58px Arial';
+          c.fillText('MANADO (MDC)', w / 2, 146);
+          c.fillStyle = '#8ef5d4'; c.font = 'bold 32px Arial';
+          c.fillText('SELAMAT DATANG · KEDATANGAN', w / 2, 198);
+        }, [0, 3.76, -2.41]);
+
+        const koperCindy = kelompok();
+        koperCindy.position.set(0.95, 0, 1.05);
+        akar.add(koperCindy);
+        pasang(koperCindy, [0.42, 0.62, 0.24], '#e89ba8', [0, 0.36, 0], { sudut: 0.08 });
+        for (const wx of [-0.14, 0.14]) pasang(koperCindy, [0.07, 0.07, 0.07], '#262a33', [wx, 0.04, 0], { bentuk: 'silinder', sudut: 0.3 });
+        for (const tx of [-0.10, 0.10]) pasang(koperCindy, [0.025, 0.44, 0.025], '#c2cad6', [tx, 0.88, 0], { sudut: 0 });
+        pasang(koperCindy, [0.24, 0.05, 0.04], '#2c313b', [0, 1.10, 0], { sudut: 0.04 });
+
+        const sinar = [
+          pasangSinarVolumetrik(akar, [1.5, 4.6, -4.2], { lebar: 6.0, tinggi: 10.5, warna: '#fff2cc', opasitas: 0.16, miringZ: 0.22, miringX: -0.15 }),
+        ];
+
+        resetPenghitungWarga();
+        const warga = [];
+        tambahWargaKe(warga, akar, { seed: 3501, peran: 'umum', gender: 'cowok', ekspresi: 'senang' }, [-5.2, 0, -4.2], 90, { mode: 'jalan', sumbu: 'x', awal: -5.2, batasA: -8.5, batasB: 8.5, kec: 1.05, fasa: 0.2 });
+        tambahWargaKe(warga, akar, { seed: 3502, peran: 'umum', gender: 'cewek', ekspresi: 'senang' }, [5.8, 0, -4.6], -90, { mode: 'jalan', sumbu: 'x', awal: 5.8, batasA: 8.5, batasB: -8.5, kec: -1.0, fasa: 1.4 });
+        gerakWarga(warga, 0);
+
+        const bagian = { koperCindy, sinar, warga };
+        _bagian.bandaraManado = bagian;
+        return bagian;
+      },
+      gerak(T) {
+        const b = _bagian.bandaraManado;
         if (!b) return;
         gerakSinarVolumetrik(b.sinar, T);
         gerakWarga(b.warga, T);

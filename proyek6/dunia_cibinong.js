@@ -263,7 +263,37 @@ export function buatDuniaCibinong(helpers) {
         tambahWargaKe(warga, akar, { seed: 2202, peran: 'umum', gender: 'cowok', ekspresi: 'tenang' }, [9.5, 0, 3.20], -90, { mode: 'jalan', sumbu: 'x', awal: 9.5, batasA: 16, batasB: -16, kec: -1.12, fasa: 1.5 });
         gerakWarga(warga, 0);
 
-        const bagian = { sinar, warga };
+        // GrabCar & Koper Pastel Cindy (tersembunyi secara default, aktif saat adegan pamitan naik GrabCar ke Bandara Jakarta!)
+        const grabCar = kelompok();
+        grabCar.position.set(2.35, 0, 2.35);
+        akar.add(grabCar);
+        pasangMobilKota(grabCar, kelompok, pasang, 0, 0, 1.57, '#f2f5f7', 'mpvKeluarga');
+        // Tanda lampu atap hijau khas GrabCar tepat DI ATAS atap MPV (y = 2.04) agar selalu terbaca jelas!
+        pasang(grabCar, [0.96, 0.34, 0.42], '#00b14f', [-0.45, 2.04, 0], { sudut: 0.06, sinar: true });
+        const gambarGrab = (c, w, h) => {
+          c.fillStyle = '#00b14f'; c.fillRect(0, 0, w, h);
+          c.fillStyle = '#ffffff'; c.font = 'bold 92px Arial'; c.textAlign = 'center';
+          c.fillText('GrabCar', w / 2, h * 0.74);
+        };
+        gambarDi(grabCar, [0.90, 0.28], gambarGrab, [-0.45, 2.04, 0.22]);
+        const platSamping = gambarDi(grabCar, [0.38, 0.26], (c, w, h) => {
+          c.fillStyle = '#00b14f'; c.fillRect(0, 0, w, h);
+          c.fillStyle = '#ffffff'; c.font = 'bold 88px Arial'; c.textAlign = 'center';
+          c.fillText('GRAB', w / 2, h * 0.74);
+        }, [-0.94, 2.04, 0]);
+        platSamping.rotation.y = -Math.PI / 2;
+        grabCar.visible = false;
+
+        const koperCibinong = kelompok();
+        koperCibinong.position.set(0.95, 0, 0.85);
+        akar.add(koperCibinong);
+        pasang(koperCibinong, [0.40, 0.58, 0.22], '#e89ba8', [0, 0.34, 0], { sudut: 0.08 });
+        for (const wx of [-0.13, 0.13]) pasang(koperCibinong, [0.07, 0.07, 0.07], '#262a33', [wx, 0.04, 0], { bentuk: 'silinder', sudut: 0.3 });
+        for (const tx of [-0.09, 0.09]) pasang(koperCibinong, [0.024, 0.42, 0.024], '#c2cad6', [tx, 0.84, 0], { sudut: 0 });
+        pasang(koperCibinong, [0.22, 0.05, 0.04], '#2c313b', [0, 1.05, 0], { sudut: 0.04 });
+        koperCibinong.visible = false;
+
+        const bagian = { sinar, warga, grabCar, koperCibinong };
         _bagian.komplekCibinong = bagian;
         return bagian;
       },

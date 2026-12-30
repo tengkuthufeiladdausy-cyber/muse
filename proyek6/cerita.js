@@ -51,7 +51,11 @@ export const CERITA = {
           toleh: goyangToleh(t, 10, 8, 1.15),
         },
       }),
-      gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
+      gerak: (_t, { dunia, tokoh }) => {
+        aturAlat(tokoh);
+        if (dunia?.grabCar) dunia.grabCar.visible = false;
+        if (dunia?.koperCibinong) dunia.koperCibinong.visible = false;
+      },
       efek: [
         { file: 'sfx_kota_sore.mp3', pada: 0.0, volume: 0.14 },
         { file: 'sfx_langkah_kaki.mp3', pada: 0.4, volume: 0.28 },
@@ -551,7 +555,7 @@ export const CERITA = {
       nama: 'Duduk di bangku halaman gereja — Membicarakan soal keyakinan masing-masing',
       dunia: 'gerejaCibinong',
       cahaya: 'sore',
-      kamera: { dari: [0.35, 1.56, 4.75], dariAkhir: [0.0, 1.52, 4.45], lihat: [0.0, 1.10, 0.65], lihatAkhir: [0.0, 1.10, 0.65], fov: 47 },
+      kamera: { dari: [0.32, 1.56, 5.05], dariAkhir: [0.0, 1.54, 4.80], lihat: [0.0, 1.24, 0.45], lihatAkhir: [0.0, 1.24, 0.45], fov: 48 },
       tokoh: (t) => ({
         feil: {
           pos: [-0.46, 0, 0.68],
@@ -585,7 +589,7 @@ export const CERITA = {
       nama: 'Cindy bicara tulus soal Tuhan dan keyakinan di halaman gereja',
       dunia: 'gerejaCibinong',
       cahaya: 'sore',
-      kamera: { dari: [-0.15, 1.44, 4.55], dariAkhir: [-0.05, 1.42, 4.35], lihat: [0.02, 1.08, 0.68], lihatAkhir: [0.02, 1.08, 0.68], fov: 46 },
+      kamera: { dari: [-0.15, 1.50, 4.95], dariAkhir: [-0.05, 1.48, 4.75], lihat: [0.02, 1.24, 0.45], lihatAkhir: [0.02, 1.24, 0.45], fov: 48 },
       tokoh: (t) => ({
         feil: {
           pos: [-0.46, 0, 0.68],
@@ -619,7 +623,7 @@ export const CERITA = {
       nama: 'Feil menjawab tulus: Aku bakal coba belajar dan ngikutin keyakinan kamu',
       dunia: 'gerejaCibinong',
       cahaya: 'sore',
-      kamera: { dari: [0.22, 1.44, 4.50], dariAkhir: [0.0, 1.42, 4.30], lihat: [-0.02, 1.08, 0.68], lihatAkhir: [0.0, 1.08, 0.68], fov: 46 },
+      kamera: { dari: [0.22, 1.50, 4.90], dariAkhir: [0.0, 1.48, 4.70], lihat: [-0.02, 1.24, 0.45], lihatAkhir: [0.0, 1.24, 0.45], fov: 48 },
       tokoh: (t) => ({
         feil: {
           pos: [-0.46, 0, 0.68],
@@ -819,46 +823,82 @@ export const CERITA = {
       sisa: 0.35,
     },
 
-    // ==================== BABAK 7: PERPISAHAN DI BANDARA — CINDY KEMBALI KE MANADO (LDR) ====================
+    // ==================== BABAK 7: PAMITAN NAIK GRABCAR DI CIBINONG & CINDY DI BANDARA JAKARTA (LDR) ====================
     {
-      nama: 'Terminal Keberangkatan Bandara Manado — Awal babak baru hubungan jarak jauh',
-      dunia: 'bandaraKeberangkatan',
+      nama: 'Pamitan di Cibinong — Cindy berangkat naik GrabCar menuju Bandara Jakarta',
+      dunia: 'komplekCibinong',
       cahaya: 'sore',
-      kamera: { dari: [0.25, 1.66, 5.25], dariAkhir: [0.55, 1.82, 5.85], lihat: [0.0, 1.22, 0.45], lihatAkhir: [0.0, 1.26, -0.35], fov: 48 },
+      kamera: { dari: [-1.15, 1.96, 7.25], dariAkhir: [-0.85, 1.92, 6.95], lihat: [-0.02, 1.18, 1.15], lihatAkhir: [0.12, 1.18, 1.25], fov: 50 },
       tokoh: (t) => ({
         feil: {
-          pos: [-0.55, 0, 1.05],
-          arah: 68,
-          ekspresi: ganti(t, [[0, 'sedih'], [5.5, 'terharu'], [10.0, 'sedih']]),
-          tanganKanan: urut(t, [[0, 'depan'], [5.8, 'lambai'], [11.5, 'lambai']]),
-          toleh: goyangToleh(t, 4, 6, 0.9),
+          pos: [-0.72, 0, 0.72],
+          arah: 62,
+          ekspresi: ganti(t, [[0, 'sedih'], [3.5, 'terharu']]),
+          tanganKanan: urut(t, [[0, 'depan'], [2.2, 'lambai'], [5.5, 'lambai']]),
+          toleh: goyangToleh(t, 6, 6, 0.9),
         },
         cindy: {
-          ...jalanKe(t, 5.8, 12.6, [0.55, 0, 1.05], [0.55, 0, -2.15], 172),
-          arah: t < 5.8 ? -68 : 172,
-          ekspresi: ganti(t, [[0, 'sedih'], [4.2, 'terharu'], [9.0, 'sedih']]),
-          tanganKanan: urut(t, [[0, 'dada'], [4.5, 'lambai'], [6.4, 'turun']]),
-          toleh: t < 5.8 ? goyangToleh(t, -4, 6, 0.9) : 28,
+          ...jalanKe(t, 2.2, 6.2, [0.22, 0, 0.78], [0.85, 0, 1.25], 125),
+          arah: t < 2.2 ? -56 : 125,
+          ekspresi: ganti(t, [[0, 'sedih'], [3.0, 'terharu']]),
+          tanganKanan: urut(t, [[0, 'dada'], [2.0, 'lambai'], [4.4, 'turun']]),
+          toleh: t < 2.2 ? goyangToleh(t, -6, 6, 0.9) : -38,
         },
       }),
       gerak: (t, { dunia, tokoh }) => {
         aturAlat(tokoh);
-        // Koper roda pastel Cindy ikut berjalan mulus di samping Cindy menuju Gate B4 (Manado)!
+        if (dunia?.grabCar) dunia.grabCar.visible = true;
+        if (dunia?.koperCibinong) {
+          dunia.koperCibinong.visible = true;
+          const k = halus(t, 2.2, 6.2);
+          dunia.koperCibinong.position.set(0.64 + k * 0.62, 0, 0.80 + k * 0.45);
+        }
+      },
+      efek: [
+        { file: 'sfx_kota_sore.mp3', pada: 0.0, volume: 0.16 },
+        { file: 'sfx_langkah_kaki.mp3', pada: 2.3, volume: 0.24 },
+      ],
+      gelap: transisiPeta,
+      dialog: [{
+        siapa: 'narator',
+        suara: '27a_narator',
+        jeda: 0.25,
+        teks: 'Namun, waktu kebersamaan mereka di Cibinong tidak berlangsung selamanya. Cindy harus kembali ke Manado,',
+      }],
+      sisa: 0.3,
+    },
+
+    {
+      nama: 'Bandara Soekarno-Hatta Jakarta (Terminal 3) — Cindy melangkah sendiri memulai babak LDR',
+      dunia: 'bandaraJakarta',
+      cahaya: 'sore',
+      kamera: { dari: [0.35, 1.66, 4.95], dariAkhir: [0.55, 1.78, 5.45], lihat: [0.0, 1.24, 0.15], lihatAkhir: [0.0, 1.28, -0.85], fov: 48 },
+      tokoh: (t) => ({
+        cindy: {
+          ...jalanKe(t, 0.4, 5.8, [0.0, 0, 1.15], [0.0, 0, -2.05], 176),
+          ekspresi: ganti(t, [[0, 'sedih'], [3.0, 'terharu']]),
+          tanganKanan: urut(t, [[0, 'depan'], [3.0, 'dada']]),
+          toleh: goyangToleh(t, -10, 8, 0.95),
+        },
+      }),
+      gerak: (t, { dunia, tokoh }) => {
+        // HANYA Cindy sendiri di Bandara Jakarta (Feil tidak mengantar ke bandara!) sambil menggenggam HP & menarik koper
+        aturAlat(tokoh, { hpCindy: true });
         if (dunia?.koperCindy) {
-          const zKoper = 1.05 - halus(t, 5.8, 12.6) * 3.20;
-          dunia.koperCindy.position.set(0.98, 0, zKoper);
+          const zKoper = 1.15 - halus(t, 0.4, 5.8) * 3.20;
+          dunia.koperCindy.position.set(0.46, 0, zKoper);
         }
       },
       efek: [
         { file: 'sfx_bandara.mp3', pada: 0.0, volume: 0.24 },
-        { file: 'sfx_langkah_kaki.mp3', pada: 6.0, volume: 0.24 },
+        { file: 'sfx_langkah_kaki.mp3', pada: 0.6, volume: 0.24 },
       ],
       gelap: transisiAkhir,
       dialog: [{
         siapa: 'narator',
-        suara: '27_narator',
-        jeda: 0.25,
-        teks: 'Namun, waktu kebersamaan mereka di Cibinong tidak berlangsung selamanya. Cindy harus kembali ke Manado, dan sejak saat itu, hubungan mereka akan memasuki babak baru hubungan jarak jauh.',
+        suara: '27b_narator',
+        jeda: 0.2,
+        teks: 'dan sejak saat itu, hubungan mereka akan memasuki babak baru hubungan jarak jauh.',
       }],
       sisa: 0.9,
     },
