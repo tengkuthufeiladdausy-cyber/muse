@@ -368,17 +368,19 @@ function gambarSplit(S, T, t, polos, tanpaRender) {
     x.fillText(teks, tx, py + ph / 2 + 1 * sc);
   };
 
-  // Timer Video Call live di pojok kanan atas
-  const totDetik = Math.floor((sp.durasiAwal ?? 860) + t);
-  const mm = String(Math.floor(totDetik / 60)).padStart(2, '0');
-  const ss = String(totDetik % 60).padStart(2, '0');
-  const pulse = 0.55 + 0.45 * Math.sin(t * 4.5);
-  const topLabel = sp.mode === 'doa' ? `VIDEO CALL · DOA  ${mm}:${ss}` : `VIDEO CALL  ${mm}:${ss}`;
+  // Timer Video Call live di pojok kanan atas (hanya tampil saat mode video call, bukan mode sinematik 'ldr')
   x.font = `700 ${Math.round(24 * sc)}px Arial, sans-serif`;
-  const tw = x.measureText(topLabel).width + 58 * sc;
-  pill(W - tw - 28 * sc, 28 * sc, tw, 48 * sc, topLabel, `rgba(74, 222, 128, ${pulse.toFixed(2)})`);
+  if (sp.mode !== 'ldr') {
+    const totDetik = Math.floor((sp.durasiAwal ?? 860) + t);
+    const mm = String(Math.floor(totDetik / 60)).padStart(2, '0');
+    const ss = String(totDetik % 60).padStart(2, '0');
+    const pulse = 0.55 + 0.45 * Math.sin(t * 4.5);
+    const topLabel = sp.mode === 'doa' ? `VIDEO CALL · DOA  ${mm}:${ss}` : `VIDEO CALL  ${mm}:${ss}`;
+    const tw = x.measureText(topLabel).width + 58 * sc;
+    pill(W - tw - 28 * sc, 28 * sc, tw, 48 * sc, topLabel, `rgba(74, 222, 128, ${pulse.toFixed(2)})`);
+  }
 
-  // Label nama di masing-masing panel (Feil di atas, Cindy di bawah)
+  // Label nama/lokasi di masing-masing panel (Feil di atas, Cindy di bawah)
   if (sp.atas.label) {
     const wA = x.measureText(sp.atas.label).width + 42 * sc;
     pill(28 * sc, 28 * sc, wA, 48 * sc, sp.atas.label);
@@ -388,28 +390,30 @@ function gambarSplit(S, T, t, polos, tanpaRender) {
     pill(28 * sc, h2 + 24 * sc, wB, 48 * sc, sp.bawah.label);
   }
 
-  // Bar tombol Video Call ramping di paling bawah (aman di bawah subtitle!)
-  const by = H - 74 * sc;
-  const btns = [
-    { dx: -115 * sc, col: 'rgba(20, 25, 38, 0.78)', sym: 'MIC' },
-    { dx: 0, col: '#e53946', sym: 'END' },
-    { dx: 115 * sc, col: 'rgba(20, 25, 38, 0.78)', sym: 'CAM' },
-  ];
-  for (const b of btns) {
-    const cx = W / 2 + b.dx, rad = 36 * sc;
-    x.fillStyle = b.col;
-    x.beginPath(); x.arc(cx, by, rad, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = 'rgba(255,255,255,0.25)'; x.lineWidth = Math.max(1, 2 * sc); x.stroke();
-    x.fillStyle = '#ffffff';
-    if (b.sym === 'END') {
-      x.beginPath(); x.roundRect(cx - 16 * sc, by - 5 * sc, 32 * sc, 10 * sc, 5 * sc); x.fill();
-    } else if (b.sym === 'MIC') {
-      x.beginPath(); x.roundRect(cx - 6 * sc, by - 14 * sc, 12 * sc, 20 * sc, 6 * sc); x.fill();
-      x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1.5, 3 * sc);
-      x.beginPath(); x.arc(cx, by + 2 * sc, 11 * sc, 0, Math.PI); x.stroke();
-    } else {
-      x.beginPath(); x.roundRect(cx - 14 * sc, by - 10 * sc, 20 * sc, 20 * sc, 4 * sc); x.fill();
-      x.beginPath(); x.moveTo(cx + 8 * sc, by - 4 * sc); x.lineTo(cx + 17 * sc, by - 10 * sc); x.lineTo(cx + 17 * sc, by + 10 * sc); x.lineTo(cx + 8 * sc, by + 4 * sc); x.closePath(); x.fill();
+  // Bar tombol Video Call ramping di paling bawah (hanya untuk mode video call!)
+  if (sp.mode !== 'ldr') {
+    const by = H - 74 * sc;
+    const btns = [
+      { dx: -115 * sc, col: 'rgba(20, 25, 38, 0.78)', sym: 'MIC' },
+      { dx: 0, col: '#e53946', sym: 'END' },
+      { dx: 115 * sc, col: 'rgba(20, 25, 38, 0.78)', sym: 'CAM' },
+    ];
+    for (const b of btns) {
+      const cx = W / 2 + b.dx, rad = 36 * sc;
+      x.fillStyle = b.col;
+      x.beginPath(); x.arc(cx, by, rad, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = 'rgba(255,255,255,0.25)'; x.lineWidth = Math.max(1, 2 * sc); x.stroke();
+      x.fillStyle = '#ffffff';
+      if (b.sym === 'END') {
+        x.beginPath(); x.roundRect(cx - 16 * sc, by - 5 * sc, 32 * sc, 10 * sc, 5 * sc); x.fill();
+      } else if (b.sym === 'MIC') {
+        x.beginPath(); x.roundRect(cx - 6 * sc, by - 14 * sc, 12 * sc, 20 * sc, 6 * sc); x.fill();
+        x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1.5, 3 * sc);
+        x.beginPath(); x.arc(cx, by + 2 * sc, 11 * sc, 0, Math.PI); x.stroke();
+      } else {
+        x.beginPath(); x.roundRect(cx - 14 * sc, by - 10 * sc, 20 * sc, 20 * sc, 4 * sc); x.fill();
+        x.beginPath(); x.moveTo(cx + 8 * sc, by - 4 * sc); x.lineTo(cx + 17 * sc, by - 10 * sc); x.lineTo(cx + 17 * sc, by + 10 * sc); x.lineTo(cx + 8 * sc, by + 4 * sc); x.closePath(); x.fill();
+      }
     }
   }
   x.restore();
