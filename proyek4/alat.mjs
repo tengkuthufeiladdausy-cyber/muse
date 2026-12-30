@@ -21,12 +21,14 @@ const server = http.createServer((q, s) => { let u; try { u = path.posix.normali
 const buka = (port) => new Promise((ya, tidak) => { server.once('error', tidak); server.listen(port, '127.0.0.1', () => ya(server.address().port)); });
 const catatan = () => { try { return JSON.parse(fs.readFileSync(path.join(SUARA, 'durasi.json'), 'utf8')); } catch { return {}; } };
 
-async function ffmpeg() { if (process.env.FFMPEG) return process.env.FFMPEG; try { const m = await import('ffmpeg-static'); if (m.default && fs.existsSync(m.default)) return m.default; } catch { /* coba yang sudah ada di komputer */ } if (spawnSync('ffmpeg', ['-version']).status === 0) return 'ffmpeg'; throw new Error('Pustaka video belum terpasang. Jalankan: npm install'); }
+async function ffmpeg() { if (process.env.FFMPEG) return process.env.FFMPEG; if (process.env.USE_NVENC === '1' && spawnSync('ffmpeg', ['-version']).status === 0) return 'ffmpeg'; try { const m = await import('ffmpeg-static'); if (m.default && fs.existsSync(m.default)) return m.default; } catch { /* coba yang sudah ada di komputer */ } if (spawnSync('ffmpeg', ['-version']).status === 0) return 'ffmpeg'; throw new Error('Pustaka video belum terpasang. Jalankan: npm install'); }
 const isGpu = process.env.GPU_RENDER === '1';
+const isHeaded = process.env.GPU_HEADED === '1';
 const browserArgs = () => {
   if (!isGpu) return ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'];
-  const backend = process.env.GPU_BACKEND || 'egl';
+  const backend = process.env.GPU_BACKEND || 'gl';
   const baseGpu = ['--enable-webgl', '--ignore-gpu-blocklist', '--disable-gpu-sandbox', '--no-sandbox', '--disable-dev-shm-usage'];
+  if (backend === 'gl') return ['--use-gl=angle', '--use-angle=gl', ...baseGpu];
   if (backend === 'vulkan') return ['--use-gl=angle', '--use-angle=vulkan', '--enable-features=Vulkan', ...baseGpu];
   if (backend === 'gl-egl') return ['--use-gl=angle', '--use-angle=gl-egl', ...baseGpu];
   if (backend === 'gles-egl') return ['--use-gl=angle', '--use-angle=gles-egl', ...baseGpu];
@@ -36,8 +38,20 @@ const browserArgs = () => {
 const browserChannels = () => isGpu
   ? [{ channel: 'chromium' }, { channel: 'chrome' }, {}]
   : [{ channel: 'chrome' }, { channel: 'msedge' }, {}];
+const launchBrowser = async (pw) => {
+  const args = browserArgs();
+  const extra = isGpu
+    ? { headless: !isHeaded, ignoreDefaultArgs: ['--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'] }
+    : {};
+  let salah;
+  for (const o of browserChannels()) {
+    try { return await pw.chromium.launch({ ...o, ...extra, args }); } catch (e) { salah = e; }
+  }
+  throw new Error('Chrome atau Edge tidak ditemukan. Jalankan: npx playwright-core install chromium\n' + salah.message.split('\n')[0]);
+};
 let browser; async function bukaBrowser() {
-  let pw; try { pw = await import('playwright-core'); } catch { throw new Error('Pustaka belum terpasang. Jalankan: npm install'); } const args = browserArgs(); let salah; for (const o of browserChannels()) { try { browser = await pw.chromium.launch({ ...o, args }); break; } catch (e) { salah = e; } } if (!browser) throw new Error('Chrome atau Edge tidak ditemukan. Jalankan: npx playwright-core install chromium\n' + salah.message.split('\n')[0]);
+  let pw; try { pw = await import('playwright-core'); } catch { throw new Error('Pustaka belum terpasang. Jalankan: npm install'); }
+  browser = await launchBrowser(pw);
   return browser;
 }
 async function halaman(perluCerita, cepat = false) {
@@ -107,10 +121,14 @@ async function video(h, cepat = false) {
   const budgetMs = (+process.env.BUDGET_SECS || (isGpu ? 3600 : 400)) * 1000;
   let cursor = 0, doneInRun = 0;
 
+  const useNvenc = process.env.USE_NVENC === '1';
   async function renderOneSeg(pg, seg) {
     const tSeg = Date.now();
     const tmpOut = seg.file + '.tmp.mp4';
-    const p = spawn(ff, ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', cepat ? 'veryfast' : 'fast', '-crf', cepat ? '23' : '17', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', tmpOut], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const encArgs = useNvenc
+      ? ['-c:v', 'h264_nvenc', '-preset', cepat ? 'p1' : 'p4', '-rc', 'vbr', '-cq', cepat ? '24' : '18', '-b:v', '0']
+      : ['-c:v', 'libx264', '-preset', cepat ? 'veryfast' : 'fast', '-crf', cepat ? '23' : '17'];
+    const p = spawn(ff, ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', String(FPS), '-i', '-', '-vf', 'scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p', ...encArgs, '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', tmpOut], { stdio: ['pipe', 'inherit', 'inherit'] });
     const selesai = new Promise((ya, tidak) => { p.on('error', tidak); p.on('close', (c) => c ? tidak(new Error(`Segmen ${seg.idx} gagal, kode ${c}`)) : ya()); });
     selesai.catch(() => {}); p.stdin.on('error', () => {});
     for (let f = seg.a0; f < seg.b0 && p.exitCode === null; f++) {
@@ -132,8 +150,7 @@ async function video(h, cepat = false) {
         const seg = pending[cursor++];
         if (!pg) {
           const pw = await import('playwright-core');
-          const args = browserArgs();
-          for (const o of browserChannels()) { try { br = await pw.chromium.launch({ ...o, args }); break; } catch { /* next */ } }
+          br = await launchBrowser(pw);
           pg = await br.newPage();
           await pg.goto(urlH);
           await pg.waitForFunction(() => window.siap || window.galat, null, { timeout: 90000 });
