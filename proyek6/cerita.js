@@ -1,6 +1,11 @@
 // CERITA PROYEK 6 — SERIAL KISAH PERJALANAN HIDUP: PART 03 "HARI-HARI DI CIBINONG"
-// 10 Dunia Hidup (termasuk 6 dunia baru: Solaria, Timezone, Puncak Bogor, Gereja Cibinong, Kamar Cindy, Bandara Manado)
-// + Fitur Split-Screen 3D Video Call Doa Bersama, BGM khusus Part 03, SFX sinkron, & transisi antar-peta mulus!
+// Revisi menyeluruh:
+// 1. Opening tracking kamera mengikuti Feil & Cindy penuh (00:00–00:12, nol kepotong!)
+// 2. Montase 5 lokasi tepat sinkron 1:1 dengan narasi (Mal -> Solaria -> Timezone -> Puncak -> Kafe)
+// 3. Butik Toko Boneka baru (tokoBoneka) dengan boneka beruang 3D lucu yang benar-benar ditunjuk Cindy
+// 4. Eskalator Mal halus tanpa blink/loop, Feil duduk tepat di tengah kasur kamarFeil (nol mengambang!)
+// 5. Jalur tengah Gereja Cibinong 100% bebas bangku + salib tunggal utuh
+// 6. Percakapan keyakinan lewat Split-Screen Telepon di kamar masing-masing + subtitle Split-Screen di TENGAH (0.50)!
 import { ganti, halus, jalanKe, urut } from './mesin/gerak.js';
 
 const masukPeta = (t) => 1 - halus(t, 0, 0.35);
@@ -17,13 +22,17 @@ const aturAlat = (tokoh, { hpFeil = false, hpCindy = false, kopiFeil = false, ko
   if (tokoh.cindy?.bagian?.tasBelanja) tokoh.cindy.bagian.tasBelanja.visible = tasCindy;
 };
 
+// Kamera & posisi standar Feil duduk rapi tepat di TENGAH kasur kamarFeil (x = -2.25, z = -0.55, nol mengambang di ujung!)
+const POS_FEIL_KASUR = [-2.25, 0, -0.55];
+const POS_CINDY_KASUR = [0.0, 0, -0.55];
+
 export const CERITA = {
   judul: 'Part 03 — Hari-Hari di Cibinong (Feil & Cindy)',
   asli: {
-    aturan: 'Kelanjutan kisah nyata Feil dan Cindy selama 6–7 bulan di Cibinong: kencan manis, ujian finansial & rencana nikah 25 November 2027, perbedaan keyakinan & menemani ke gereja, doa bersama lewat video call, hingga perpisahan menuju LDR Manado.',
-    masalah: 'Di balik kebahagiaan harian, keduanya menghadapi perbedaan kebiasaan belanja vs menabung untuk masa depan, perbedaan keyakinan, dan kenyataan Cindy harus pulang ke Manado.',
-    inti: 'Cinta tumbuh bukan hanya dari momen senang di mal atau Puncak, tetapi dari kesediaan saling mengerti, menemani ke gereja, berdoa bersama tiap malam, dan bertahan meski terpisah jarak.',
-    dariPengalaman: 'Hangat, manis, jujur tentang konflik kecil pasangan muda, menyentuh hati di adegan gereja & video call doa bersama, serta haru di bandara.',
+    aturan: 'Kelanjutan kisah nyata Feil dan Cindy selama 6–7 bulan di Cibinong: kencan di mal, Solaria, Timezone, Puncak, kafe, beli boneka lucu, rencana nikah 25 November 2027, menemani ke gereja, telepon bahas keyakinan, video call doa bersama, hingga gerbang babak LDR.',
+    masalah: 'Di balik kebahagiaan harian, keduanya menghadapi ujian menabung vs memanjakan, perbedaan keyakinan, dan kenyataan Cindy harus kembali ke Manado.',
+    inti: 'Cinta tumbuh dari kesediaan saling mengerti—menemani ke gereja, berbicara jujur lewat telepon, berdoa bersama tiap malam, dan siap melangkah ke babak hubungan jarak jauh.',
+    dariPengalaman: 'Hangat, manis, sinkron penuh antara narasi dan visual, emosional di telepon keyakinan dan video call doa bersama.',
   },
   musik: { file: 'bgm_part03.mp3', volume: 0.16 },
   warnaTeks: {
@@ -33,20 +42,21 @@ export const CERITA = {
   },
 
   shot: [
-    // ==================== BABAK 1: KEBERSAMAAN 6–7 BULAN DI CIBINONG ====================
+    // ==================== BABAK 1: OPENING TRACKING & MONTASE 5 LOKASI SINKRON ====================
     {
-      nama: 'Komplek Cibinong — Rumah hanya berjarak beberapa rumah, hampir tiap minggu bertemu',
+      nama: 'Opening Cibinong — Kamera tracking mulus mengikuti Feil & Cindy berjalan berdampingan',
       dunia: 'komplekCibinong',
       cahaya: 'pagi',
-      kamera: { dari: [1.35, 1.85, 5.55], dariAkhir: [-0.25, 1.72, 5.15], lihat: [-0.45, 1.18, 0.45], lihatAkhir: [0.45, 1.18, 0.45], fov: 48 },
+      // Kamera ikut bergerak sejajar kecepatan jalan Feil & Cindy (+3.0m di sumbu X) agar keduanya TETAP DI TENGAH 00:00–00:12!
+      kamera: { dari: [-1.45, 1.78, 5.75], dariAkhir: [1.55, 1.78, 5.75], lihat: [-1.45, 1.16, 0.58], lihatAkhir: [1.55, 1.16, 0.58], fov: 48 },
       tokoh: (t) => ({
         feil: {
-          ...jalanKe(t, 0.0, 11.2, [-2.25, 0, 0.48], [0.85, 0, 0.48], 18),
+          ...jalanKe(t, 0.0, 11.4, [-1.95, 0, 0.48], [1.05, 0, 0.48], 20),
           ekspresi: ganti(t, [[0, 'senang'], [5.0, 'tertawa'], [8.5, 'senang']]),
           toleh: goyangToleh(t, -10, 8, 1.1),
         },
         cindy: {
-          ...jalanKe(t, 0.0, 11.2, [-1.25, 0, 0.72], [1.85, 0, 0.72], -18),
+          ...jalanKe(t, 0.0, 11.4, [-0.95, 0, 0.68], [2.05, 0, 0.68], -20),
           ekspresi: ganti(t, [[0, 'senang'], [4.2, 'tertawa'], [8.0, 'senang']]),
           toleh: goyangToleh(t, 10, 8, 1.15),
         },
@@ -59,7 +69,7 @@ export const CERITA = {
       efek: [
         { file: 'sfx_kota_sore.mp3', pada: 0.0, volume: 0.14 },
         { file: 'sfx_langkah_kaki.mp3', pada: 0.4, volume: 0.28 },
-        { file: 'sfx_langkah_kaki.mp3', pada: 5.5, volume: 0.26 },
+        { file: 'sfx_langkah_kaki.mp3', pada: 5.6, volume: 0.26 },
       ],
       gelap: transisiPeta,
       dialog: [{
@@ -72,30 +82,30 @@ export const CERITA = {
     },
 
     {
-      nama: 'Makan bersama di Solaria — 6 sampai 7 bulan penuh kenangan di Cibinong',
-      dunia: 'restoranSolaria',
-      cahaya: 'dalam',
-      kamera: { dari: [0.25, 1.78, 5.55], dariAkhir: [-0.20, 1.72, 5.20], lihat: [0.0, 1.12, -0.35], lihatAkhir: [0.0, 1.12, -0.35], fov: 49 },
+      nama: 'Taman Kota Cibinong — 6 sampai 7 bulan banyak hal yang mereka lakukan bersama',
+      dunia: 'tamanKota',
+      cahaya: 'siang',
+      kamera: { dari: [0.55, 1.58, 2.75], dariAkhir: [-0.25, 1.54, 2.45], lihat: [0.0, 1.08, -1.39], lihatAkhir: [0.0, 1.08, -1.39], fov: 46 },
       tokoh: (t) => ({
         feil: {
-          pos: [-0.94, 0, -0.35],
-          arah: 82,
-          duduk: 0.44,
+          pos: [-0.42, 0, -1.39],
+          arah: 22,
+          duduk: 0.49,
           ekspresi: ganti(t, [[0, 'senang'], [2.8, 'tertawa']]),
-          tanganKanan: urut(t, [[0, 'depan'], [2.4, 'dada'], [4.8, 'depan']]),
-          toleh: goyangToleh(t, -6, 7, 1.2),
+          tanganKanan: urut(t, [[0, 'depan'], [2.6, 'lambai'], [4.8, 'depan']]),
+          toleh: goyangToleh(t, 12, 7, 1.2),
         },
         cindy: {
-          pos: [0.94, 0, -0.35],
-          arah: -82,
-          duduk: 0.44,
-          ekspresi: ganti(t, [[0, 'tertawa'], [2.6, 'senang'], [4.8, 'tertawa']]),
-          tanganKanan: urut(t, [[0, 'depan'], [2.2, 'lambai'], [4.5, 'depan']]),
-          toleh: goyangToleh(t, 6, 7, 1.25),
+          pos: [0.42, 0, -1.39],
+          arah: -22,
+          duduk: 0.49,
+          ekspresi: ganti(t, [[0, 'tertawa'], [2.8, 'senang']]),
+          tanganKanan: urut(t, [[0, 'dada'], [2.4, 'depan'], [4.6, 'lambai']]),
+          toleh: goyangToleh(t, -12, 7, 1.25),
         },
       }),
       gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
-      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.22 }],
+      efek: [{ file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.16 }],
       gelap: transisiPeta,
       dialog: [{
         siapa: 'narator',
@@ -103,67 +113,183 @@ export const CERITA = {
         jeda: 0.2,
         teks: 'Selama kurang lebih enam sampai tujuh bulan di Cibinong, banyak hal yang mereka lakukan bersama.',
       }],
-      sisa: 0.35,
+      sisa: 0.2,
+    },
+
+    // --- MONTASE CEPAT 5 LOKASI SINKRON 1:1 DENGAN KATA NARATOR! ---
+    {
+      nama: 'Montase 1 — Pergi ke Mal (malKota)',
+      montase: true,
+      dunia: 'malKota',
+      cahaya: 'siang',
+      kamera: { dari: [0.15, 1.62, 2.75], dariAkhir: [-0.15, 1.58, 2.50], lihat: [0.0, 1.15, -1.35], lihatAkhir: [0.0, 1.15, -1.35], fov: 48 },
+      tokoh: (t) => ({
+        feil: {
+          pos: [-0.50, 0, -1.35],
+          arah: 32,
+          ekspresi: 'senang',
+          tanganKanan: urut(t, [[0, 'depan'], [0.9, 'lambai']]),
+          toleh: goyangToleh(t, 8, 7, 1.5),
+        },
+        cindy: {
+          pos: [0.50, 0, -1.35],
+          arah: -32,
+          ekspresi: 'tertawa',
+          tanganKanan: urut(t, [[0, 'dada'], [0.8, 'depan']]),
+          toleh: goyangToleh(t, -8, 7, 1.5),
+        },
+      }),
+      gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.14 }],
+      dialog: [{ siapa: 'narator', suara: '03a_narator', jeda: 0.05, teks: 'Mulai dari pergi ke mal,' }],
+      sisa: 0.08,
     },
 
     {
-      nama: 'Bermain seru di Timezone — Mal, Solaria, Timezone, Puncak, hingga Kafe',
+      nama: 'Montase 2 — Makan di Solaria (restoranSolaria)',
+      montase: true,
+      dunia: 'restoranSolaria',
+      cahaya: 'dalam',
+      kamera: { dari: [0.18, 1.78, 5.45], dariAkhir: [-0.18, 1.74, 5.20], lihat: [0.0, 1.12, -0.35], lihatAkhir: [0.0, 1.12, -0.35], fov: 49 },
+      tokoh: (t) => ({
+        feil: {
+          pos: [-0.94, 0, -0.35],
+          arah: 82,
+          duduk: 0.44,
+          ekspresi: 'senang',
+          tanganKanan: urut(t, [[0, 'depan'], [0.7, 'dada']]),
+          toleh: goyangToleh(t, -4, 6, 1.5),
+        },
+        cindy: {
+          pos: [0.94, 0, -0.35],
+          arah: -82,
+          duduk: 0.44,
+          ekspresi: 'tertawa',
+          tanganKanan: urut(t, [[0, 'depan'], [0.7, 'lambai']]),
+          toleh: goyangToleh(t, 4, 6, 1.5),
+        },
+      }),
+      gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.18 }],
+      dialog: [{ siapa: 'narator', suara: '03b_narator', jeda: 0.05, teks: 'makan di Solaria,' }],
+      sisa: 0.08,
+    },
+
+    {
+      nama: 'Montase 3 — Bermain di Timezone (arenaTimezone)',
+      montase: true,
       dunia: 'arenaTimezone',
       cahaya: 'arcade',
-      kamera: { dari: [0.45, 1.66, 3.85], dariAkhir: [-0.35, 1.60, 3.55], lihat: [0.0, 1.22, -0.65], lihatAkhir: [0.0, 1.24, -0.65], fov: 48 },
+      kamera: { dari: [0.28, 1.66, 3.80], dariAkhir: [-0.25, 1.62, 3.55], lihat: [0.0, 1.22, -0.65], lihatAkhir: [0.0, 1.24, -0.65], fov: 48 },
       tokoh: (t) => ({
         feil: {
           pos: [-0.52, 0, -0.65],
-          arah: 36,
-          ekspresi: ganti(t, [[0, 'senang'], [3.0, 'tertawa'], [6.0, 'bangga']]),
-          tanganKanan: urut(t, [[0, 'depan'], [2.6, 'lambai'], [5.5, 'pinggang'], [7.8, 'depan']]),
-          toleh: goyangToleh(t, 8, 9, 1.3),
+          arah: 34,
+          ekspresi: 'tertawa',
+          tanganKanan: urut(t, [[0, 'lambai'], [0.8, 'depan']]),
+          toleh: goyangToleh(t, 6, 7, 1.6),
         },
         cindy: {
           pos: [0.52, 0, -0.65],
-          arah: -36,
-          ekspresi: ganti(t, [[0, 'senang'], [2.8, 'kaget'], [5.6, 'tertawa']]),
-          tanganKanan: urut(t, [[0, 'dada'], [2.8, 'lambai'], [5.6, 'depan'], [7.8, 'dada']]),
-          tanganKiri: urut(t, [[0, 'depan'], [3.0, 'dada'], [6.0, 'depan']]),
-          toleh: goyangToleh(t, -8, 9, 1.35),
+          arah: -34,
+          ekspresi: 'tertawa',
+          tanganKanan: urut(t, [[0, 'dada'], [0.7, 'lambai']]),
+          toleh: goyangToleh(t, -6, 7, 1.6),
         },
       }),
       gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
       efek: [{ file: 'sfx_arcade_timezone.mp3', pada: 0.0, volume: 0.34 }],
-      gelap: transisiPeta,
-      dialog: [{
-        siapa: 'narator',
-        suara: '03_narator',
-        jeda: 0.2,
-        teks: 'Mulai dari pergi ke mal, makan di Solaria, bermain di Timezone, jalan-jalan ke Puncak, sampai sekadar menghabiskan waktu di kafe.',
-      }],
-      sisa: 0.35,
+      dialog: [{ siapa: 'narator', suara: '03c_narator', jeda: 0.05, teks: 'bermain di Timezone,' }],
+      sisa: 0.08,
     },
 
-    // ==================== BABAK 2: MEMANJAKAN CINDY DI MAL ====================
     {
-      nama: 'Di Mal — Feil suka memanjakan Cindy dan berusaha membelikan yang ia inginkan',
-      dunia: 'malKota',
-      cahaya: 'siang',
-      kamera: { dari: [0.32, 1.62, 2.85], dariAkhir: [-0.15, 1.56, 2.55], lihat: [0.0, 1.15, -1.35], lihatAkhir: [0.0, 1.15, -1.35], fov: 48 },
+      nama: 'Montase 4 — Jalan-jalan ke Puncak (puncakBogor)',
+      montase: true,
+      dunia: 'puncakBogor',
+      cahaya: 'pagi',
+      kamera: { dari: [0.25, 1.66, 3.80], dariAkhir: [-0.20, 1.62, 3.55], lihat: [0.0, 1.22, -0.55], lihatAkhir: [0.0, 1.24, -0.55], fov: 48 },
       tokoh: (t) => ({
         feil: {
-          pos: [-0.52, 0, -1.35],
-          arah: 54,
-          ekspresi: ganti(t, [[0, 'senang'], [4.2, 'tertawa']]),
-          tanganKanan: urut(t, [[0, 'depan'], [3.5, 'pinggang'], [6.5, 'depan']]),
-          toleh: goyangToleh(t, 6, 8, 1.1),
+          pos: [-0.52, 0, -0.55],
+          arah: 28,
+          ekspresi: 'senang',
+          tanganKanan: urut(t, [[0, 'depan'], [0.7, 'dada']]),
+          toleh: goyangToleh(t, 8, 7, 1.5),
         },
         cindy: {
-          pos: [0.52, 0, -1.35],
-          arah: -54,
-          ekspresi: ganti(t, [[0, 'penasaran'], [3.2, 'senang'], [6.4, 'tertawa']]),
-          tanganKanan: urut(t, [[0, 'depan'], [2.8, 'tunjuk'], [6.0, 'dada']]),
-          toleh: goyangToleh(t, -6, 8, 1.2),
+          pos: [0.52, 0, -0.55],
+          arah: -28,
+          ekspresi: 'tertawa',
+          tanganKanan: [50, 8, -8, 46],
+          tanganKiri: urut(t, [[0, 'lambai'], [0.7, 'depan']]),
+          toleh: goyangToleh(t, -8, 7, 1.5),
+        },
+      }),
+      gerak: (_t, { tokoh }) => { aturAlat(tokoh, { kopiCindy: true }); },
+      efek: [{ file: 'sfx_angin_puncak.mp3', pada: 0.0, volume: 0.28 }],
+      dialog: [{ siapa: 'narator', suara: '03d_narator', jeda: 0.05, teks: 'jalan-jalan ke Puncak,' }],
+      sisa: 0.08,
+    },
+
+    {
+      nama: 'Montase 5 — Menghabiskan waktu di Kafe (warungKopi)',
+      montase: true,
+      dunia: 'warungKopi',
+      cahaya: 'sore',
+      kamera: { dari: [0.25, 1.80, 4.70], dariAkhir: [-0.20, 1.74, 4.45], lihat: [0.0, 1.14, -0.41], lihatAkhir: [0.0, 1.14, -0.41], fov: 48 },
+      tokoh: (t) => ({
+        feil: {
+          pos: [-0.86, 0, -0.41],
+          arah: 78,
+          duduk: 0.50,
+          ekspresi: 'senang',
+          tanganKanan: urut(t, [[0, 'depan'], [1.4, 'dada']]),
+          toleh: goyangToleh(t, 4, 6, 1.3),
+        },
+        cindy: {
+          pos: [0.86, 0, -0.41],
+          arah: -78,
+          duduk: 0.50,
+          ekspresi: 'tertawa',
+          tanganKanan: urut(t, [[0, 'dada'], [1.3, 'depan']]),
+          toleh: goyangToleh(t, -4, 6, 1.3),
         },
       }),
       gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
-      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.16 }],
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.18 }],
+      gelap: keluarPeta,
+      dialog: [{ siapa: 'narator', suara: '03e_narator', jeda: 0.05, teks: 'sampai sekadar menghabiskan waktu di kafe.' }],
+      sisa: 0.25,
+    },
+
+    // ==================== BABAK 2: TOKO BONEKA — CINDY MENUNJUK BONEKA BERUANG LUCU! ====================
+    {
+      nama: 'Di Toko Boneka — Feil suka memanjakan Cindy dan berusaha membelikannya',
+      dunia: 'tokoBoneka',
+      cahaya: 'dalam',
+      kamera: { dari: [0.22, 1.56, 3.85], dariAkhir: [-0.15, 1.52, 3.55], lihat: [0.0, 1.12, -0.65], lihatAkhir: [0.0, 1.12, -0.65], fov: 48 },
+      tokoh: (t) => ({
+        feil: {
+          pos: [-0.72, 0, -0.50],
+          arah: 48,
+          ekspresi: ganti(t, [[0, 'senang'], [4.2, 'tertawa']]),
+          tanganKanan: urut(t, [[0, 'depan'], [3.5, 'pinggang'], [6.5, 'depan']]),
+          toleh: goyangToleh(t, 8, 7, 1.1),
+        },
+        cindy: {
+          pos: [0.72, 0, -0.50],
+          arah: -48,
+          ekspresi: ganti(t, [[0, 'penasaran'], [3.2, 'senang'], [6.4, 'tertawa']]),
+          tanganKanan: urut(t, [[0, 'dada'], [3.0, 'depan'], [6.0, 'dada']]),
+          toleh: goyangToleh(t, -12, 8, 1.2),
+        },
+      }),
+      gerak: (_t, { dunia, tokoh }) => {
+        aturAlat(tokoh);
+        if (dunia?.bonekaLucu) dunia.bonekaLucu.visible = true;
+      },
+      efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.14 }],
       gelap: masukPeta,
       dialog: [{
         siapa: 'narator',
@@ -175,27 +301,31 @@ export const CERITA = {
     },
 
     {
-      nama: 'Dialog Belanja 1: Eh, aku mau itu — Yang mana? — Itu, lucu banget',
-      dunia: 'malKota',
-      cahaya: 'siang',
-      kamera: { dari: [0.0, 1.54, 2.65], dariAkhir: [0.10, 1.50, 2.48], lihat: [0.0, 1.14, -1.35], lihatAkhir: [0.0, 1.14, -1.35], fov: 47 },
+      nama: 'Dialog Toko Boneka 1 — Cindy menunjuk langsung ke boneka beruang lucu di meja pajangan!',
+      dunia: 'tokoBoneka',
+      cahaya: 'dalam',
+      kamera: { dari: [0.0, 1.52, 3.60], dariAkhir: [0.08, 1.48, 3.40], lihat: [0.0, 1.12, -0.75], lihatAkhir: [0.0, 1.12, -0.75], fov: 48 },
       tokoh: (t) => ({
         feil: {
-          pos: [-0.52, 0, -1.35],
-          arah: 68,
+          pos: [-0.72, 0, -0.50],
+          arah: 60,
           ekspresi: ganti(t, [[0, 'tenang'], [1.9, 'penasaran'], [4.0, 'senang']]),
           tanganKanan: urut(t, [[0, 'turun'], [2.0, 'depan'], [4.2, 'dada']]),
-          toleh: goyangToleh(t, 4, 7, 1.2),
+          toleh: goyangToleh(t, 10, 6, 1.2),
         },
         cindy: {
-          pos: [0.52, 0, -1.35],
-          arah: -62,
+          pos: [0.72, 0, -0.50],
+          arah: -68,
           ekspresi: ganti(t, [[0, 'senang'], [2.2, 'senang'], [3.8, 'tertawa']]),
-          tanganKanan: urut(t, [[0, 'tunjuk'], [2.2, 'depan'], [3.8, 'tunjuk']]),
-          toleh: goyangToleh(t, -4, 7, 1.25),
+          // Lengan kanan terentang ke samping-kanan [10, 92, 18, 6] menunjuk LANGSUNG tepat ke boneka beruang [0.0, 0.92, -1.15]!
+          tanganKanan: urut(t, [[0, [10, 92, 18, 6]], [2.2, 'dada'], [3.6, [10, 92, 18, 6]]]),
+          toleh: goyangToleh(t, -12, 5, 1.25),
         },
       }),
-      gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
+      gerak: (_t, { dunia, tokoh }) => {
+        aturAlat(tokoh);
+        if (dunia?.bonekaLucu) dunia.bonekaLucu.visible = true;
+      },
       efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.14 }],
       dialog: [
         { siapa: 'cindy', suara: '05_cindy', jeda: 0.18, teks: 'Eh, aku mau itu.' },
@@ -206,28 +336,33 @@ export const CERITA = {
     },
 
     {
-      nama: 'Dialog Belanja 2: Ya udah, ambil aja — Serius? — Nggak, kalau kamu suka ya udah',
-      dunia: 'malKota',
-      cahaya: 'siang',
-      kamera: { dari: [-0.20, 1.54, 2.65], dariAkhir: [0.18, 1.50, 2.45], lihat: [0.0, 1.14, -1.35], lihatAkhir: [0.0, 1.14, -1.35], fov: 47 },
+      nama: 'Dialog Toko Boneka 2 — Ya udah ambil aja — Cindy senang membawa tas kado pastel!',
+      dunia: 'tokoBoneka',
+      cahaya: 'dalam',
+      kamera: { dari: [-0.18, 1.52, 3.65], dariAkhir: [0.16, 1.48, 3.45], lihat: [0.0, 1.12, -0.70], lihatAkhir: [0.0, 1.12, -0.70], fov: 48 },
       tokoh: (t) => ({
         feil: {
-          pos: [-0.52, 0, -1.35],
-          arah: 68,
+          pos: [-0.72, 0, -0.50],
+          arah: 60,
           ekspresi: ganti(t, [[0, 'senang'], [4.5, 'bangga'], [7.0, 'senang']]),
           tanganKanan: urut(t, [[0, 'depan'], [2.4, 'pinggang'], [5.0, 'depan'], [7.5, 'dada']]),
-          toleh: goyangToleh(t, 4, 7, 1.15),
+          toleh: goyangToleh(t, 6, 7, 1.15),
         },
         cindy: {
-          pos: [0.52, 0, -1.35],
-          arah: -68,
-          ekspresi: ganti(t, [[0, 'senang'], [2.4, 'kaget'], [5.2, 'tertawa']]),
-          tanganKanan: urut(t, [[0, 'dada'], [2.4, 'depan'], [5.2, 'lambai']]),
+          pos: [0.72, 0, -0.50],
+          arah: -60,
+          ekspresi: ganti(t, [[0, 'senang'], [2.4, 'kaget'], [5.0, 'tertawa']]),
+          tanganKanan: urut(t, [[0, 'dada'], [2.4, 'depan'], [5.0, 'lambai']]),
           tanganKiri: 'turun',
-          toleh: goyangToleh(t, -4, 7, 1.2),
+          toleh: goyangToleh(t, -6, 7, 1.2),
         },
       }),
-      gerak: (t, { tokoh }) => { aturAlat(tokoh, { tasCindy: t >= 5.0 }); },
+      gerak: (t, { dunia, tokoh }) => {
+        // Setelah Feil bilang "Ya udah ambil aja", boneka masuk ke tas belanja pastel Cindy!
+        const sudahDiambil = t >= 4.8;
+        aturAlat(tokoh, { tasCindy: sudahDiambil });
+        if (dunia?.bonekaLucu) dunia.bonekaLucu.visible = !sudahDiambil;
+      },
       efek: [{ file: 'sfx_kafe_hangat.mp3', pada: 0.0, volume: 0.14 }],
       gelap: keluarPeta,
       dialog: [
@@ -414,15 +549,16 @@ export const CERITA = {
     },
 
     {
-      nama: 'Kamar Feil malam hari — Serius menabung dan mengatur pengeluaran demi masa depan',
+      nama: 'Kamar Feil malam hari — Duduk rapi di tengah kasur menyisihkan uang demi masa depan',
       dunia: 'kamarFeil',
       cahaya: 'kamarMalam',
-      kamera: { dari: [-0.62, 1.56, 3.15], dariAkhir: [-0.92, 1.48, 2.55], lihat: [-1.42, 1.22, -0.78], lihatAkhir: [-1.42, 1.22, -0.78], fov: 44 },
+      // Feil duduk tepat di TENGAH kasur [-2.25, 0, -0.55] (bukan mengambang di ujung kasur!)
+      kamera: { dari: [-1.85, 1.54, 2.35], dariAkhir: [-2.12, 1.48, 1.95], lihat: [-2.25, 1.12, -0.55], lihatAkhir: [-2.25, 1.12, -0.55], fov: 44 },
       tokoh: (t) => ({
         feil: {
-          pos: [-1.42, 0, -0.78],
-          arah: 24,
-          duduk: 0.50,
+          pos: POS_FEIL_KASUR,
+          arah: 10,
+          duduk: 0.52,
           ekspresi: ganti(t, [[0, 'tenang'], [5.5, 'bingung'], [11.0, 'terharu'], [14.5, 'senang']]),
           tanganKanan: urut(t, [[0, 'dagu'], [4.5, 'depan'], [9.2, 'dada'], [13.5, 'depan']]),
           tanganKiri: urut(t, [[0, 'depan'], [5.0, 'turun'], [10.0, 'depan']]),
@@ -484,18 +620,18 @@ export const CERITA = {
 
     // ==================== BABAK 5: PERBEDAAN KEYAKINAN & MENEMANI KE GEREJA ====================
     {
-      nama: 'Gereja Cibinong pagi Minggu — Perbedaan keyakinan di antara mereka',
+      nama: 'Gereja Cibinong pagi Minggu — Jalur tengah bebas bangku, berjalan tenang menuju gereja',
       dunia: 'gerejaCibinong',
       cahaya: 'pagi',
-      kamera: { dari: [0.55, 2.05, 6.25], dariAkhir: [0.0, 1.85, 5.45], lihat: [0.0, 1.65, -2.2], lihatAkhir: [0.0, 1.55, -1.8], fov: 48 },
+      kamera: { dari: [0.35, 2.02, 5.95], dariAkhir: [0.0, 1.85, 5.15], lihat: [0.0, 1.65, -2.0], lihatAkhir: [0.0, 1.62, -1.8], fov: 48 },
       tokoh: (t) => ({
         feil: {
-          ...jalanKe(t, 0.0, 9.6, [-1.45, 0, 2.65], [-0.52, 0, -1.15], 172),
+          ...jalanKe(t, 0.0, 9.6, [-0.58, 0, 2.45], [-0.54, 0, -1.45], 172),
           ekspresi: ganti(t, [[0, 'tenang'], [5.2, 'penasaran']]),
           toleh: goyangToleh(t, 6, 8, 1.0),
         },
         cindy: {
-          ...jalanKe(t, 0.0, 9.6, [-0.45, 0, 2.55], [0.52, 0, -1.25], 188),
+          ...jalanKe(t, 0.0, 9.6, [0.58, 0, 2.35], [0.54, 0, -1.55], 188),
           ekspresi: ganti(t, [[0, 'senang'], [5.0, 'tenang']]),
           toleh: goyangToleh(t, -6, 8, 1.05),
         },
@@ -517,10 +653,10 @@ export const CERITA = {
     },
 
     {
-      nama: 'Feil menemani Cindy sampai ke depan pintu Gereja Cibinong',
+      nama: 'Feil menemani Cindy sampai ke depan pintu Gereja Cibinong (salib tunggal utuh)',
       dunia: 'gerejaCibinong',
       cahaya: 'pagi',
-      kamera: { dari: [-0.30, 1.88, 3.85], dariAkhir: [0.15, 1.82, 3.55], lihat: [0.0, 1.72, -1.95], lihatAkhir: [0.0, 1.72, -1.95], fov: 49 },
+      kamera: { dari: [-0.25, 1.88, 3.85], dariAkhir: [0.15, 1.82, 3.55], lihat: [0.0, 1.72, -1.95], lihatAkhir: [0.0, 1.72, -1.95], fov: 49 },
       tokoh: (t) => ({
         feil: {
           pos: [-0.54, 0, -1.85],
@@ -542,108 +678,178 @@ export const CERITA = {
         { file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.14 },
         { file: 'sfx_lonceng_gereja.mp3', pada: 3.5, volume: 0.28 },
       ],
+      gelap: keluarPeta,
       dialog: [{
         siapa: 'narator',
         suara: '19_narator',
         jeda: 0.2,
         teks: 'Meski memiliki keyakinan yang berbeda, Feil berusaha memahami kehidupan Cindy. Bahkan, sesekali Feil juga menemani Cindy pergi ke gereja.',
       }],
-      sisa: 0.3,
+      sisa: 0.35,
     },
 
+    // ==================== BABAK 5B: TELEPON DI KAMAR MASING-MASING — MEMBICARAKAN KEYAKINAN ====================
     {
-      nama: 'Duduk di bangku halaman gereja — Membicarakan soal keyakinan masing-masing',
-      dunia: 'gerejaCibinong',
-      cahaya: 'sore',
-      kamera: { dari: [0.32, 1.56, 5.05], dariAkhir: [0.0, 1.54, 4.80], lihat: [0.0, 1.24, 0.45], lihatAkhir: [0.0, 1.24, 0.45], fov: 48 },
-      tokoh: (t) => ({
-        feil: {
-          pos: [-0.46, 0, 0.68],
-          arah: 24,
-          duduk: 0.42,
-          ekspresi: ganti(t, [[0, 'tenang'], [2.4, 'terharu']]),
-          tanganKanan: urut(t, [[0, 'depan'], [2.2, 'dada']]),
-          toleh: goyangToleh(t, 12, 6, 1.0),
+      nama: 'Split-Screen Telepon di kamar masing-masing — Membicarakan soal keyakinan',
+      split: {
+        mode: 'telpon',
+        durasiAwal: 615,
+        atas: {
+          label: 'Feil',
+          dunia: 'kamarFeil',
+          cahaya: 'kamarMalam',
+          kamera: { dari: [-2.10, 1.38, 1.52], dariAkhir: [-2.16, 1.36, 1.40], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
+          tokoh: (t) => ({
+            feil: {
+              pos: POS_FEIL_KASUR,
+              arah: 8,
+              duduk: 0.52,
+              ekspresi: ganti(t, [[0, 'tenang'], [2.4, 'terharu']]),
+              // Memegang HP menelpon di dekat telinga/pipi
+              tanganKanan: [64, 18, 22, 88],
+              tanganKiri: urut(t, [[0, 'depan'], [2.2, 'dada']]),
+              toleh: goyangToleh(t, 2, 5, 0.9),
+            },
+          }),
+          gerak: (_t, { dunia, tokoh }) => {
+            aturAlat(tokoh, { hpFeil: true });
+            if (dunia?.chatPanel?.grup) dunia.chatPanel.grup.visible = false;
+          },
         },
-        cindy: {
-          pos: [0.46, 0, 0.68],
-          arah: -24,
-          duduk: 0.42,
-          ekspresi: ganti(t, [[0, 'tenang'], [2.2, 'sedih']]),
-          tanganKanan: urut(t, [[0, 'dada'], [2.2, 'depan']]),
-          toleh: goyangToleh(t, -12, 6, 1.0),
+        bawah: {
+          label: 'Cindy ❤️',
+          dunia: 'kamarCindy',
+          cahaya: 'kamarMalam',
+          kamera: { dari: [0.10, 1.34, 1.48], dariAkhir: [0.04, 1.32, 1.36], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
+          tokoh: (t) => ({
+            cindy: {
+              pos: POS_CINDY_KASUR,
+              arah: -8,
+              duduk: 0.48,
+              ekspresi: ganti(t, [[0, 'tenang'], [2.2, 'sedih']]),
+              tanganKanan: [64, 18, 22, 88],
+              tanganKiri: urut(t, [[0, 'dada'], [2.2, 'depan']]),
+              toleh: goyangToleh(t, -2, 5, 0.9),
+            },
+          }),
+          gerak: (_t, { tokoh }) => { aturAlat(tokoh, { hpCindy: true }); },
         },
-      }),
-      gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
-      efek: [{ file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.16 }],
+      },
+      efek: [
+        { file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.14 },
+        { file: 'sfx_panggilan_vc.mp3', pada: 0.15, volume: 0.40 },
+      ],
+      gelap: masukPeta,
       dialog: [{
         siapa: 'narator',
         suara: '20_narator',
         jeda: 0.2,
         teks: 'Suatu hari, mereka sempat membicarakan soal keyakinan masing-masing.',
       }],
-      sisa: 0.3,
+      sisa: 0.25,
     },
 
     {
-      nama: 'Cindy bicara tulus soal Tuhan dan keyakinan di halaman gereja',
-      dunia: 'gerejaCibinong',
-      cahaya: 'sore',
-      kamera: { dari: [-0.15, 1.50, 4.95], dariAkhir: [-0.05, 1.48, 4.75], lihat: [0.02, 1.24, 0.45], lihatAkhir: [0.02, 1.24, 0.45], fov: 48 },
-      tokoh: (t) => ({
-        feil: {
-          pos: [-0.46, 0, 0.68],
-          arah: 28,
-          duduk: 0.42,
-          ekspresi: ganti(t, [[0, 'tenang'], [3.8, 'terharu']]),
-          tanganKanan: urut(t, [[0, 'depan'], [3.5, 'dada']]),
-          toleh: goyangToleh(t, 14, 5, 0.95),
+      nama: 'Split-Screen Telepon — Cindy bicara tulus soal Tuhan dan keyakinan',
+      split: {
+        mode: 'telpon',
+        durasiAwal: 620,
+        atas: {
+          label: 'Feil',
+          dunia: 'kamarFeil',
+          cahaya: 'kamarMalam',
+          kamera: { dari: [-2.16, 1.36, 1.40], dariAkhir: [-2.20, 1.35, 1.32], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
+          tokoh: (t) => ({
+            feil: {
+              pos: POS_FEIL_KASUR,
+              arah: 6,
+              duduk: 0.52,
+              ekspresi: ganti(t, [[0, 'tenang'], [3.8, 'terharu']]),
+              tanganKanan: [64, 18, 22, 88],
+              tanganKiri: urut(t, [[0, 'depan'], [3.5, 'dada']]),
+              toleh: goyangToleh(t, 0, 4, 0.9),
+            },
+          }),
+          gerak: (_t, { dunia, tokoh }) => {
+            aturAlat(tokoh, { hpFeil: true });
+            if (dunia?.chatPanel?.grup) dunia.chatPanel.grup.visible = false;
+          },
         },
-        cindy: {
-          pos: [0.46, 0, 0.68],
-          arah: -18,
-          duduk: 0.42,
-          ekspresi: ganti(t, [[0, 'terharu'], [4.0, 'sedih'], [6.2, 'terharu']]),
-          tanganKanan: urut(t, [[0, 'dada'], [3.6, 'depan'], [6.0, 'dada']]),
-          toleh: goyangToleh(t, -10, 6, 1.0),
+        bawah: {
+          label: 'Cindy ❤️',
+          dunia: 'kamarCindy',
+          cahaya: 'kamarMalam',
+          kamera: { dari: [0.04, 1.32, 1.36], dariAkhir: [0.0, 1.30, 1.26], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
+          tokoh: (t) => ({
+            cindy: {
+              pos: POS_CINDY_KASUR,
+              arah: -6,
+              duduk: 0.48,
+              ekspresi: ganti(t, [[0, 'terharu'], [4.0, 'sedih'], [6.2, 'terharu']]),
+              tanganKanan: [64, 18, 22, 88],
+              tanganKiri: urut(t, [[0, 'dada'], [3.6, 'depan'], [6.0, 'dada']]),
+              toleh: goyangToleh(t, 0, 5, 0.95),
+            },
+          }),
+          gerak: (_t, { tokoh }) => { aturAlat(tokoh, { hpCindy: true }); },
         },
-      }),
-      gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
-      efek: [{ file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.14 }],
+      },
+      efek: [{ file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.14 }],
       dialog: [{
         siapa: 'cindy',
         suara: '21_cindy',
         jeda: 0.2,
         teks: 'Aku nggak mau kamu kehilangan Tuhan karena aku. Tapi aku juga nggak mau kehilangan Tuhanku karena kamu.',
       }],
-      sisa: 0.3,
+      sisa: 0.25,
     },
 
     {
-      nama: 'Feil menjawab tulus: Aku bakal coba belajar dan ngikutin keyakinan kamu',
-      dunia: 'gerejaCibinong',
-      cahaya: 'sore',
-      kamera: { dari: [0.22, 1.50, 4.90], dariAkhir: [0.0, 1.48, 4.70], lihat: [-0.02, 1.24, 0.45], lihatAkhir: [0.0, 1.24, 0.45], fov: 48 },
-      tokoh: (t) => ({
-        feil: {
-          pos: [-0.46, 0, 0.68],
-          arah: 22,
-          duduk: 0.42,
-          ekspresi: ganti(t, [[0, 'terharu'], [4.2, 'senang']]),
-          tanganKanan: urut(t, [[0, 'dada'], [3.8, 'depan'], [6.5, 'dada']]),
-          toleh: goyangToleh(t, 12, 6, 1.0),
+      nama: 'Split-Screen Telepon — Feil menjawab tulus: Aku bakal coba belajar dan ngikutin keyakinan kamu',
+      split: {
+        mode: 'telpon',
+        durasiAwal: 628,
+        atas: {
+          label: 'Feil',
+          dunia: 'kamarFeil',
+          cahaya: 'kamarMalam',
+          kamera: { dari: [-2.20, 1.36, 1.32], dariAkhir: [-2.14, 1.38, 1.44], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
+          tokoh: (t) => ({
+            feil: {
+              pos: POS_FEIL_KASUR,
+              arah: 8,
+              duduk: 0.52,
+              ekspresi: ganti(t, [[0, 'terharu'], [4.2, 'senang']]),
+              tanganKanan: [64, 18, 22, 88],
+              tanganKiri: urut(t, [[0, 'dada'], [3.8, 'depan'], [6.5, 'dada']]),
+              toleh: goyangToleh(t, 2, 5, 0.95),
+            },
+          }),
+          gerak: (_t, { dunia, tokoh }) => {
+            aturAlat(tokoh, { hpFeil: true });
+            if (dunia?.chatPanel?.grup) dunia.chatPanel.grup.visible = false;
+          },
         },
-        cindy: {
-          pos: [0.46, 0, 0.68],
-          arah: -28,
-          duduk: 0.42,
-          ekspresi: ganti(t, [[0, 'terharu'], [4.5, 'senang']]),
-          tanganKanan: urut(t, [[0, 'dada'], [4.2, 'depan']]),
-          toleh: goyangToleh(t, -12, 6, 1.0),
+        bawah: {
+          label: 'Cindy ❤️',
+          dunia: 'kamarCindy',
+          cahaya: 'kamarMalam',
+          kamera: { dari: [0.0, 1.32, 1.28], dariAkhir: [0.06, 1.34, 1.40], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
+          tokoh: (t) => ({
+            cindy: {
+              pos: POS_CINDY_KASUR,
+              arah: -8,
+              duduk: 0.48,
+              ekspresi: ganti(t, [[0, 'terharu'], [4.5, 'senang']]),
+              tanganKanan: [64, 18, 22, 88],
+              tanganKiri: urut(t, [[0, 'dada'], [4.2, 'depan']]),
+              toleh: goyangToleh(t, -2, 5, 0.95),
+            },
+          }),
+          gerak: (_t, { tokoh }) => { aturAlat(tokoh, { hpCindy: true }); },
         },
-      }),
-      gerak: (_t, { tokoh }) => { aturAlat(tokoh); },
-      efek: [{ file: 'sfx_taman_senja.mp3', pada: 0.0, volume: 0.14 }],
+      },
+      efek: [{ file: 'sfx_malam_tenang.mp3', pada: 0.0, volume: 0.14 }],
       gelap: keluarPeta,
       dialog: [
         { siapa: 'feil', suara: '22_feil', jeda: 0.2, teks: 'Aku ngerti. Aku juga nggak mau maksa kamu buat berubah.' },
@@ -662,12 +868,12 @@ export const CERITA = {
           label: 'Feil',
           dunia: 'kamarFeil',
           cahaya: 'kamarMalam',
-          kamera: { dari: [-1.18, 1.38, 1.32], dariAkhir: [-1.24, 1.36, 1.18], lihat: [-1.42, 1.06, -0.78], lihatAkhir: [-1.42, 1.06, -0.78], fov: 44 },
+          kamera: { dari: [-2.12, 1.38, 1.50], dariAkhir: [-2.18, 1.36, 1.36], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
           tokoh: (t) => ({
             feil: {
-              pos: [-1.42, 0, -0.78],
-              arah: 14,
-              duduk: 0.50,
+              pos: POS_FEIL_KASUR,
+              arah: 8,
+              duduk: 0.52,
               ekspresi: ganti(t, [[0, 'senang'], [4.5, 'tertawa'], [7.5, 'senang']]),
               tanganKanan: urut(t, [[0, 'depan'], [3.5, 'dada'], [6.8, 'lambai']]),
               toleh: goyangToleh(t, 2, 7, 1.15),
@@ -685,7 +891,7 @@ export const CERITA = {
           kamera: { dari: [0.12, 1.34, 1.48], dariAkhir: [0.04, 1.32, 1.34], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
           tokoh: (t) => ({
             cindy: {
-              pos: [0.0, 0, -0.55],
+              pos: POS_CINDY_KASUR,
               arah: -8,
               duduk: 0.48,
               ekspresi: ganti(t, [[0, 'senang'], [4.0, 'tertawa'], [7.2, 'senang']]),
@@ -719,14 +925,13 @@ export const CERITA = {
           label: 'Feil',
           dunia: 'kamarFeil',
           cahaya: 'kamarMalam',
-          kamera: { dari: [-1.24, 1.38, 1.28], dariAkhir: [-1.28, 1.36, 1.15], lihat: [-1.42, 1.06, -0.78], lihatAkhir: [-1.42, 1.06, -0.78], fov: 44 },
+          kamera: { dari: [-2.18, 1.38, 1.42], dariAkhir: [-2.22, 1.36, 1.30], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
           tokoh: (t) => ({
             feil: {
-              pos: [-1.42, 0, -0.78],
-              arah: 10,
-              duduk: 0.50,
+              pos: POS_FEIL_KASUR,
+              arah: 6,
+              duduk: 0.52,
               ekspresi: ganti(t, [[0, 'tenang'], [2.0, 'terharu']]),
-              // Kedua tangan terkatup simetris khusyuk di tengah dada saat berdoa bersama!
               tanganKanan: [48, 8, 34, 72],
               tanganKiri: [48, 8, 34, 72],
               angguk: 10,
@@ -745,11 +950,10 @@ export const CERITA = {
           kamera: { dari: [0.06, 1.32, 1.44], dariAkhir: [0.0, 1.30, 1.32], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
           tokoh: (t) => ({
             cindy: {
-              pos: [0.0, 0, -0.55],
+              pos: POS_CINDY_KASUR,
               arah: -6,
               duduk: 0.48,
               ekspresi: ganti(t, [[0, 'terharu'], [2.2, 'tenang']]),
-              // Kedua tangan terkatup simetris khusyuk di tengah dada saat berdoa bersama!
               tanganKanan: [48, 8, 34, 72],
               tanganKiri: [48, 8, 34, 72],
               angguk: 10,
@@ -778,12 +982,12 @@ export const CERITA = {
           label: 'Feil',
           dunia: 'kamarFeil',
           cahaya: 'kamarMalam',
-          kamera: { dari: [-1.26, 1.38, 1.24], dariAkhir: [-1.20, 1.38, 1.36], lihat: [-1.42, 1.06, -0.78], lihatAkhir: [-1.42, 1.06, -0.78], fov: 44 },
+          kamera: { dari: [-2.20, 1.38, 1.38], dariAkhir: [-2.12, 1.38, 1.50], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
           tokoh: (t) => ({
             feil: {
-              pos: [-1.42, 0, -0.78],
-              arah: 12,
-              duduk: 0.50,
+              pos: POS_FEIL_KASUR,
+              arah: 8,
+              duduk: 0.52,
               ekspresi: ganti(t, [[0, 'terharu'], [2.8, 'senang']]),
               tanganKanan: urut(t, [[0, 'dada'], [2.6, 'lambai']]),
               toleh: goyangToleh(t, 2, 6, 1.05),
@@ -801,7 +1005,7 @@ export const CERITA = {
           kamera: { dari: [0.02, 1.32, 1.38], dariAkhir: [0.08, 1.34, 1.50], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
           tokoh: (t) => ({
             cindy: {
-              pos: [0.0, 0, -0.55],
+              pos: POS_CINDY_KASUR,
               arah: -8,
               duduk: 0.48,
               ekspresi: ganti(t, [[0, 'senang'], [3.0, 'tertawa']]),
@@ -869,12 +1073,12 @@ export const CERITA = {
           label: 'Feil · Cibinong',
           dunia: 'kamarFeil',
           cahaya: 'kamarMalam',
-          kamera: { dari: [-1.18, 1.38, 1.36], dariAkhir: [-1.10, 1.40, 1.56], lihat: [-1.42, 1.06, -0.78], lihatAkhir: [-1.42, 1.06, -0.78], fov: 44 },
+          kamera: { dari: [-2.12, 1.38, 1.48], dariAkhir: [-2.04, 1.40, 1.66], lihat: [-2.25, 1.06, -0.55], lihatAkhir: [-2.25, 1.06, -0.55], fov: 44 },
           tokoh: (t) => ({
             feil: {
-              pos: [-1.42, 0, -0.78],
-              arah: 18,
-              duduk: 0.50,
+              pos: POS_FEIL_KASUR,
+              arah: 10,
+              duduk: 0.52,
               ekspresi: ganti(t, [[0, 'sedih'], [2.8, 'terharu']]),
               tanganKanan: urut(t, [[0, 'depan'], [2.8, 'dada']]),
               toleh: goyangToleh(t, 4, 6, 0.85),
@@ -892,8 +1096,8 @@ export const CERITA = {
           kamera: { dari: [0.10, 1.34, 1.46], dariAkhir: [0.18, 1.36, 1.66], lihat: [0.0, 1.04, -0.55], lihatAkhir: [0.0, 1.04, -0.55], fov: 44 },
           tokoh: (t) => ({
             cindy: {
-              pos: [0.0, 0, -0.55],
-              arah: -12,
+              pos: POS_CINDY_KASUR,
+              arah: -10,
               duduk: 0.48,
               ekspresi: ganti(t, [[0, 'sedih'], [2.6, 'terharu']]),
               tanganKanan: urut(t, [[0, 'depan'], [2.6, 'dada']]),

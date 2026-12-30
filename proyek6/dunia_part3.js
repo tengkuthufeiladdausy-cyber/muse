@@ -399,11 +399,10 @@ export function buatDuniaPart3(helpers) {
           c.fillText('IBADAH MINGGU · 08.00 WIB', w / 2, h * 0.78);
         }, [-3.35, 1.62, 0.91]);
 
-        // ===== BANGKU KAYU TEDUH HALAMAN GEREJA (x = 0, z = 0.65, menghadap depan z+!) =====
-        // Dudukan tinggi y = 0.40, dalam 0.44m -> nol tembus & pas untuk obrolan hati ke hati!
-        terapkanPBR(pasang(akar, [1.88, 0.08, 0.44], '#ffffff', [0, 0.36, 0.65], { sudut: 0.02, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
-        terapkanPBR(pasang(akar, [1.88, 0.34, 0.08], '#ffffff', [0, 0.66, 0.43], { sudut: 0.02, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
-        for (const bx of [-0.74, 0.74]) pasang(akar, [0.10, 0.34, 0.38], '#3b3f48', [bx, 0.17, 0.65], { sudut: 0 });
+        // ===== BANGKU KAYU TEDUH DI SISI SAMPING HALAMAN GEREJA (x = 3.45 -> JALUR TENGAH 100% BEBAS TEMBUS!) =====
+        terapkanPBR(pasang(akar, [1.88, 0.08, 0.44], '#ffffff', [3.45, 0.36, -0.35], { sudut: 0.02, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
+        terapkanPBR(pasang(akar, [1.88, 0.34, 0.08], '#ffffff', [3.45, 0.66, -0.57], { sudut: 0.02, peta: tex.kayu }), 'kayu', { normalScale: 0.45 });
+        for (const bx of [2.71, 4.19]) pasang(akar, [0.10, 0.34, 0.38], '#3b3f48', [bx, 0.17, -0.35], { sudut: 0 });
 
         // Pohon peneduh kiri-kanan + semak bunga putih-pink + motor parkir
         pasangPohonRimbun(akar, kelompok, pasang, -5.8, -1.6, 1.25, 'teduh');
@@ -744,6 +743,112 @@ export function buatDuniaPart3(helpers) {
         if (!b) return;
         gerakSinarVolumetrik(b.sinar, T);
         gerakWarga(b.warga, T);
+      },
+    },
+
+    // ==================== 8. TOKO BONEKA & KADO PASTEL DI MAL (ADEGAN CINDY MENUNJUK BONEKA LUCU!) ====================
+    tokoBoneka: {
+      cahaya: ['dalam', 'siang'],
+      kamera: { dari: [0.0, 1.56, 3.85], lihat: [0.0, 1.12, -0.45], fov: 47 },
+      berdiri: [0, 0, 0.8],
+      bangun: ({ akar, pasang, kelompok, gambarDi, teksturKanvas }) => {
+        const tex = buatTekstur(teksturKanvas);
+
+        // Lantai kayu hangat terang + dinding pastel krem-blush butik boneka!
+        terapkanPBR(pasang(akar, [12, 0.2, 10], '#f5eadf', [0, -0.1, -1.0], { sudut: 0, garis: false, peta: tex.kayu }), 'kayu', { normalScale: 0.30, roughness: 0.42 });
+        terapkanPBR(pasang(akar, [12, 4.2, 0.2], '#fff3ef', [0, 2.1, -4.2], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.26 });
+        terapkanPBR(pasang(akar, [0.2, 4.2, 10], '#fcebe6', [-5.5, 2.1, -1.0], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.26 });
+        terapkanPBR(pasang(akar, [0.2, 4.2, 10], '#fcebe6', [5.5, 2.1, -1.0], { sudut: 0, garis: false, peta: tex.plesterKrem }), 'plester', { normalScale: 0.26 });
+        pasang(akar, [12, 0.2, 10], '#fff9f5', [0, 4.15, -1.0], { sudut: 0, garis: false });
+
+        // Papan Nama Butik Pastel "CUTE PLUSH · GIFT SHOP" di dinding belakang
+        pasang(akar, [4.2, 0.88, 0.10], '#e08ca1', [0, 3.22, -4.02], { sudut: 0.05 });
+        gambarDi(akar, [4.04, 0.74], (c, w, h) => {
+          c.fillStyle = '#fff5f7'; c.fillRect(0, 0, w, h);
+          c.strokeStyle = '#eb8fa6'; c.lineWidth = 12; c.strokeRect(12, 12, w - 24, h - 24);
+          c.fillStyle = '#c94f6e'; c.font = 'bold 82px Georgia, serif'; c.textAlign = 'center';
+          c.fillText('CUTE PLUSH', w / 2, h * 0.52);
+          c.fillStyle = '#9e5d70'; c.font = 'bold 34px Arial';
+          c.fillText('BONEKA  ·  KADO  ·  AKSESORIS', w / 2, h * 0.84);
+        }, [0, 3.22, -3.95]);
+
+        // Helper boneka beruang 3D menggemaskan (kepala bulat, telinga, pipi pink, mata kancing, pita!)
+        const buatBonekaBeruang = (induk, [x, y, z], warnaBulat, warnaPita, sc = 1.0) => {
+          const b = kelompok();
+          b.position.set(x, y, z);
+          b.scale.setScalar(sc);
+          induk.add(b);
+          // Badan & perut krem lembut
+          pasang(b, [0.24, 0.26, 0.20], warnaBulat, [0, 0.13, 0], { bentuk: 'bulat', sudut: 0.88 });
+          pasang(b, [0.15, 0.16, 0.06], '#fff4e8', [0, 0.12, 0.09], { bentuk: 'bulat', sudut: 0.9, garis: false });
+          // Kepala bulat lucu + telinga bundar kiri & kanan
+          pasang(b, [0.26, 0.24, 0.23], warnaBulat, [0, 0.34, 0], { bentuk: 'bulat', sudut: 0.90 });
+          for (const ex of [-0.11, 0.11]) {
+            pasang(b, [0.09, 0.09, 0.07], warnaBulat, [ex, 0.45, -0.01], { bentuk: 'bulat', sudut: 0.9 });
+            pasang(b, [0.05, 0.05, 0.04], '#f7b2c4', [ex, 0.45, 0.02], { bentuk: 'bulat', sudut: 0.9, garis: false });
+          }
+          // Moncong krem + hidung mungil + mata kancing hitam + pipi merah muda
+          pasang(b, [0.10, 0.075, 0.06], '#fff4e8', [0, 0.31, 0.105], { bentuk: 'bulat', sudut: 0.9, garis: false });
+          pasang(b, [0.032, 0.024, 0.024], '#3a2a26', [0, 0.325, 0.135], { bentuk: 'bulat', sudut: 0.9, garis: false });
+          for (const mx of [-0.055, 0.055]) {
+            pasang(b, [0.026, 0.026, 0.02], '#222228', [mx, 0.36, 0.115], { bentuk: 'bulat', sudut: 0.9, garis: false });
+            pasang(b, [0.042, 0.024, 0.015], '#f58ca3', [mx * 1.35, 0.315, 0.108], { bentuk: 'bulat', sudut: 0.9, garis: false });
+          }
+          // Pita lucu di leher + tangan & kaki mungil duduk!
+          pasang(b, [0.11, 0.042, 0.04], warnaPita, [0, 0.23, 0.10], { sudut: 0.25, garis: false });
+          for (const sx of [-0.13, 0.13]) {
+            pasang(b, [0.08, 0.12, 0.08], warnaBulat, [sx, 0.16, 0.04], { bentuk: 'bulat', sudut: 0.85 });
+            pasang(b, [0.09, 0.08, 0.13], warnaBulat, [sx * 0.72, 0.045, 0.09], { bentuk: 'bulat', sudut: 0.85 });
+          }
+          return b;
+        };
+
+        // Rak Pajangan Kayu Belakang Penuh Boneka Pastel Warna-Warni!
+        const paletBoneka = ['#f2c6a0', '#f7b2c4', '#c7e3cf', '#d7c2f0', '#f7e09e', '#b8dcf0'];
+        for (const rx of [-2.45, 0.0, 2.45]) {
+          terapkanPBR(pasang(akar, [2.15, 2.45, 0.50], '#ffffff', [rx, 1.22, -3.72], { sudut: 0.03, peta: tex.kayu }), 'kayu', { normalScale: 0.35 });
+          for (let row = 0; row < 3; row++) {
+            const sy = 0.62 + row * 0.64;
+            pasang(akar, [2.04, 0.06, 0.48], '#fff7f0', [rx, sy, -3.65], { sudut: 0 });
+            for (let k = 0; k < 3; k++) {
+              const col = paletBoneka[(row * 3 + k + Math.round(rx + 3)) % paletBoneka.length];
+              buatBonekaBeruang(akar, [rx - 0.62 + k * 0.62, sy + 0.04, -3.62], col, '#e85d75', 0.82);
+            }
+          }
+        }
+
+        // ===== MEJA PAJANGAN BONEKA UTAMA TEPAT DI DEPAN FEIL & CINDY (x = 0, z = -1.15) =====
+        // Permukaan meja y = 0.88 -> Boneka beruang utama duduk manis di y = 0.90 (PAS SEJAJAR DADA/TANGAN CINDY!)
+        pasang(akar, [0.92, 0.86, 0.72], '#fff4f6', [0.0, 0.43, -1.15], { sudut: 0.06 });
+        pasang(akar, [1.02, 0.08, 0.82], '#f2b8c6', [0.0, 0.88, -1.15], { sudut: 0.04 });
+        // Label "NEW · LUCU!" kecil di tepi meja pajangan
+        pasang(akar, [0.32, 0.16, 0.04], '#e85d75', [0.28, 0.98, -0.82], { sudut: 0.04 });
+        // BONEKA BERUANG UTAMA YANG DITUNJUK CINDY (animatable via dunia.bonekaLucu!)
+        const bonekaLucu = buatBonekaBeruang(akar, [0.0, 0.92, -1.15], '#f5d5b8', '#e85d75', 1.38);
+        // Boneka kelinci pastel pendamping di sampingnya
+        buatBonekaBeruang(akar, [-0.30, 0.92, -1.26], '#f7c5d4', '#7ab5d6', 0.86);
+
+        // Lampu gantung hangat pastel di langit-langit butik
+        for (const lx of [-1.8, 0.0, 1.8]) {
+          pasang(akar, [0.03, 0.95, 0.03], '#c7a497', [lx, 3.65, -1.15], { sudut: 0, garis: false });
+          pasang(akar, [0.38, 0.24, 0.38], '#f7c8d2', [lx, 3.12, -1.15], { bentuk: 'silinder', sudut: 0.3 });
+          pasang(akar, [0.20, 0.16, 0.20], '#fff5d1', [lx, 2.98, -1.15], { bentuk: 'bulat', sudut: 0.9, sinar: true, garis: false });
+        }
+
+        // Pengunjung latar di sisi kiri-kanan butik
+        resetPenghitungWarga();
+        const warga = [];
+        tambahWargaKe(warga, akar, { seed: 3601, peran: 'umum', gender: 'cewek', bawaan: 'belanja', ekspresi: 'senang' }, [-3.15, 0, -2.55], 175, { mode: 'ngobrol', fasa: 0.3 });
+        tambahWargaKe(warga, akar, { seed: 3602, peran: 'umum', gender: 'cewek', ekspresi: 'senang' }, [3.15, 0, -2.55], 175, { mode: 'penjual', fasa: 1.2 });
+        gerakWarga(warga, 0);
+
+        const bagian = { bonekaLucu, warga };
+        _bagian.tokoBoneka = bagian;
+        return bagian;
+      },
+      gerak(T) {
+        const b = _bagian.tokoBoneka;
+        if (b) gerakWarga(b.warga, T);
       },
     },
   };

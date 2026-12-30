@@ -11,11 +11,35 @@
   "ubah": 1798606141024,
   "teks": "Selama kurang lebih enam sampai tujuh bulan di Cibinong, banyak hal yang mereka lakukan bersama."
  },
- "03_narator": {
-  "nama": "03_narator.mp3",
-  "detik": 8.5,
-  "ubah": 1798606142028,
-  "teks": "Mulai dari pergi ke mal, makan di Solaria, bermain di Timezone, jalan-jalan ke Puncak, sampai sekadar menghabiskan waktu di kafe."
+ "03a_narator": {
+  "nama": "03a_narator.mp3",
+  "detik": 1.66,
+  "ubah": 1798611018861,
+  "teks": "Mulai dari pergi ke mal,"
+ },
+ "03b_narator": {
+  "nama": "03b_narator.mp3",
+  "detik": 1.37,
+  "ubah": 1798611019053,
+  "teks": "makan di Solaria,"
+ },
+ "03c_narator": {
+  "nama": "03c_narator.mp3",
+  "detik": 1.46,
+  "ubah": 1798611019333,
+  "teks": "bermain di Timezone,"
+ },
+ "03d_narator": {
+  "nama": "03d_narator.mp3",
+  "detik": 1.42,
+  "ubah": 1798611019517,
+  "teks": "jalan-jalan ke Puncak,"
+ },
+ "03e_narator": {
+  "nama": "03e_narator.mp3",
+  "detik": 2.71,
+  "ubah": 1798611019805,
+  "teks": "sampai sekadar menghabiskan waktu di kafe."
  },
  "04_narator": {
   "nama": "04_narator.mp3",

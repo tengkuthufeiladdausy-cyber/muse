@@ -368,14 +368,18 @@ function gambarSplit(S, T, t, polos, tanpaRender) {
     x.fillText(teks, tx, py + ph / 2 + 1 * sc);
   };
 
-  // Timer Video Call live di pojok kanan atas (hanya tampil saat mode video call, bukan mode sinematik 'ldr')
+  // Timer Video Call / Telepon live di pojok kanan atas (hanya tampil saat mode panggilan, bukan mode sinematik 'ldr')
   x.font = `700 ${Math.round(24 * sc)}px Arial, sans-serif`;
   if (sp.mode !== 'ldr') {
     const totDetik = Math.floor((sp.durasiAwal ?? 860) + t);
     const mm = String(Math.floor(totDetik / 60)).padStart(2, '0');
     const ss = String(totDetik % 60).padStart(2, '0');
     const pulse = 0.55 + 0.45 * Math.sin(t * 4.5);
-    const topLabel = sp.mode === 'doa' ? `VIDEO CALL · DOA  ${mm}:${ss}` : `VIDEO CALL  ${mm}:${ss}`;
+    const topLabel = sp.mode === 'doa'
+      ? `VIDEO CALL · DOA  ${mm}:${ss}`
+      : sp.mode === 'telpon'
+        ? `TELEPON  ${mm}:${ss}`
+        : `VIDEO CALL  ${mm}:${ss}`;
     const tw = x.measureText(topLabel).width + 58 * sc;
     pill(W - tw - 28 * sc, 28 * sc, tw, 48 * sc, topLabel, `rgba(74, 222, 128, ${pulse.toFixed(2)})`);
   }
@@ -390,13 +394,13 @@ function gambarSplit(S, T, t, polos, tanpaRender) {
     pill(28 * sc, h2 + 24 * sc, wB, 48 * sc, sp.bawah.label);
   }
 
-  // Bar tombol Video Call ramping di paling bawah (hanya untuk mode video call!)
+  // Bar tombol Panggilan ramping di paling bawah (hanya untuk mode video call / telepon!)
   if (sp.mode !== 'ldr') {
     const by = H - 74 * sc;
     const btns = [
       { dx: -115 * sc, col: 'rgba(20, 25, 38, 0.78)', sym: 'MIC' },
       { dx: 0, col: '#e53946', sym: 'END' },
-      { dx: 115 * sc, col: 'rgba(20, 25, 38, 0.78)', sym: 'CAM' },
+      { dx: 115 * sc, col: 'rgba(20, 25, 38, 0.78)', sym: sp.mode === 'telpon' ? 'SPK' : 'CAM' },
     ];
     for (const b of btns) {
       const cx = W / 2 + b.dx, rad = 36 * sc;
@@ -410,6 +414,10 @@ function gambarSplit(S, T, t, polos, tanpaRender) {
         x.beginPath(); x.roundRect(cx - 6 * sc, by - 14 * sc, 12 * sc, 20 * sc, 6 * sc); x.fill();
         x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1.5, 3 * sc);
         x.beginPath(); x.arc(cx, by + 2 * sc, 11 * sc, 0, Math.PI); x.stroke();
+      } else if (b.sym === 'SPK') {
+        x.beginPath(); x.moveTo(cx - 14 * sc, by - 6 * sc); x.lineTo(cx - 4 * sc, by - 6 * sc); x.lineTo(cx + 6 * sc, by - 14 * sc); x.lineTo(cx + 6 * sc, by + 14 * sc); x.lineTo(cx - 4 * sc, by + 6 * sc); x.lineTo(cx - 14 * sc, by + 6 * sc); x.closePath(); x.fill();
+        x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1.5, 3 * sc);
+        x.beginPath(); x.arc(cx + 8 * sc, by, 8 * sc, -0.7, 0.7); x.stroke();
       } else {
         x.beginPath(); x.roundRect(cx - 14 * sc, by - 10 * sc, 20 * sc, 20 * sc, 4 * sc); x.fill();
         x.beginPath(); x.moveTo(cx + 8 * sc, by - 4 * sc); x.lineTo(cx + 17 * sc, by - 10 * sc); x.lineTo(cx + 17 * sc, by + 10 * sc); x.lineTo(cx + 8 * sc, by + 4 * sc); x.closePath(); x.fill();
@@ -424,7 +432,8 @@ function gambar(f, polos, tanpaRender = false) {
     gambarSplit(S, T, t, polos, tanpaRender);
     if (!tanpaRender) {
       if (S.gelap) { const gVal = Math.max(0, Math.min(1, S.gelap(t, S.dur))); if (gVal > 0.002) { x.fillStyle = `rgba(0,0,0,${gVal})`; x.fillRect(0, 0, W, H); } }
-      const d = S.dialog.find((e) => t >= e.mulai && t < e.akhir + 0.1); if (d && !polos) subtitle(d, t, S.teks);
+      // KHUSUS LAYAR SPLIT-SCREEN: subtitle otomatis ditempatkan tepat di TENGAH (0.50) agar tidak menutupi wajah tokoh atas/bawah!
+      const d = S.dialog.find((e) => t >= e.mulai && t < e.akhir + 0.1); if (d && !polos) subtitle(d, t, S.teks ?? 0.50);
     }
     return;
   }
@@ -434,7 +443,7 @@ function gambar(f, polos, tanpaRender = false) {
   S.gerak?.(t, { dunia: D.bagian, tokoh: TOKOH, dialog: S.dialog }); if (tanpaRender) { kam.aspect = W / H; kam.updateProjectionMatrix(); return; } potret(x, 0, 0, W, H); if (S.gelap) { const gVal = Math.max(0, Math.min(1, S.gelap(t, S.dur))); if (gVal > 0.002) { x.fillStyle = `rgba(0,0,0,${gVal})`; x.fillRect(0, 0, W, H); } } const d = S.dialog.find((e) => t >= e.mulai && t < e.akhir + 0.1); if (d && !polos) subtitle(d, t, S.teks);
 }
 function periksa() {
-  const c = []; for (const s of SHOT) { const nm = `Shot ${s.no}${s.nama ? ` (${s.nama})` : ''}`; if (s.dur < 3) c.push(`${nm}: hanya ${s.dur.toFixed(1)} detik, penonton belum sempat membaca gambarnya.`); s.dialog.forEach((d, i) => { if (i && d.mulai < s.dialog[i - 1].akhir - 0.01) c.push(`${nm}: "${d.teks}" bertabrakan dengan dialog sebelumnya.`); if (d.siapa !== 'narator' && !TOKOH[d.siapa]) c.push(`${nm}: "${d.siapa}" berbicara tapi tidak ada di karakter.js.`); if (data[d.file]?.teks && data[d.file].teks !== d.teks) c.push(`${nm}: teks "${d.teks}" sudah berubah, tapi file suara ${d.file} masih kalimat lama ("${data[d.file].teks}").`); });
+  const c = []; for (const s of SHOT) { const nm = `Shot ${s.no}${s.nama ? ` (${s.nama})` : ''}`; if (!s.montase && s.dur < 3) c.push(`${nm}: hanya ${s.dur.toFixed(1)} detik, penonton belum sempat membaca gambarnya.`); s.dialog.forEach((d, i) => { if (i && d.mulai < s.dialog[i - 1].akhir - 0.01) c.push(`${nm}: "${d.teks}" bertabrakan dengan dialog sebelumnya.`); if (d.siapa !== 'narator' && !TOKOH[d.siapa]) c.push(`${nm}: "${d.siapa}" berbicara tapi tidak ada di karakter.js.`); if (data[d.file]?.teks && data[d.file].teks !== d.teks) c.push(`${nm}: teks "${d.teks}" sudah berubah, tapi file suara ${d.file} masih kalimat lama ("${data[d.file].teks}").`); });
     const cekDiamFn = (tokFn) => { const diam = {}, lama = {}; for (let t = 0; t < s.dur; t += 0.1) for (const [n, q] of Object.entries(tokFn(t, s.dialog))) { if (q.tampil === false) continue; const v = s.dialog.some((d) => d.siapa === n && t >= d.mulai && t <= d.akhir) ? 'bicara' + t : JSON.stringify(q, (_, z) => typeof z === 'number' ? Math.round(z * 50) / 50 : z); if (!diam[n] || diam[n].v !== v) diam[n] = { v, t }; lama[n] = Math.max(lama[n] || 0, t - diam[n].t); } for (const [n, l] of Object.entries(lama)) if (l > 2.8) c.push(`${nm}: ${n} tidak bergerak ${l.toFixed(1)} detik. Beri satu reaksi kecil: menoleh, ganti ekspresi, atau ubah posisi tangan.`); };
     if (s.split) { if (s.split.atas?.tokoh) cekDiamFn(s.split.atas.tokoh); if (s.split.bawah?.tokoh) cekDiamFn(s.split.bawah.tokoh); continue; }
     if (s.tokoh) cekDiamFn(s.tokoh);
