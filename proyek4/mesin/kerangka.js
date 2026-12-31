@@ -107,12 +107,33 @@ export const ALAT = { THREE, GAYA, pasang, kelompok, taruh, gelapkan, gambarDi, 
 
 // ---------- wajah ----------
 const _wajah = {};
-function teksturWajah(T, nama, kedip, mulut) {
-  if (!GAYA.ekspresi.includes(nama)) throw new Error(`Ekspresi "${nama}" tidak ada. Pilihan: ${GAYA.ekspresi.join(', ')}`); const k = `${T.kunci}|${nama}|${kedip}|${mulut}`; if (_wajah[k]) return _wajah[k];
-  const [w, h] = GAYA.tubuh.kepala, c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const x = c.getContext('2d'); x.translate(256, c.height / 2); x.lineCap = x.lineJoin = 'round'; GAYA.wajah(x, { nama, kedip, mulut, tinggi: c.height, tokoh: T, palet: GAYA.palet });
+function teksturWajah(T, nama, kedip, mulut, lirik = 0, lirikY = 0, alis = 0) {
+  if (!GAYA.ekspresi.includes(nama)) throw new Error(`Ekspresi "${nama}" tidak ada. Pilihan: ${GAYA.ekspresi.join(', ')}`);
+  const lk = Math.max(-1, Math.min(1, Math.round(lirik))), ly = Math.max(-1, Math.min(1, Math.round(lirikY))), al = Math.max(-1, Math.min(1, Math.round(alis)));
+  const k = `${T.kunci}|${nama}|${kedip}|${mulut}|${lk}|${ly}|${al}`;
+  if (_wajah[k]) return _wajah[k];
+  const [w, h] = GAYA.tubuh.kepala, c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const x = c.getContext('2d'); x.translate(256, c.height / 2); x.lineCap = x.lineJoin = 'round';
+  GAYA.wajah(x, { nama, kedip, mulut, lirik: lk, lirikY: ly, alis: al, tinggi: c.height, tokoh: T, palet: GAYA.palet });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return (_wajah[k] = t);
 }
 function kulitWajah(mesh, w, h) { const g = new THREE.PlaneGeometry(w, h, 16, 16), p = g.attributes.position, ray = new THREE.Raycaster(), m = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial()); m.updateMatrixWorld(); for (let i = 0; i < p.count; i++) { ray.set(new THREE.Vector3(p.getX(i) * 0.985, p.getY(i) * 0.985, 9), new THREE.Vector3(0, 0, -1)); const q = ray.intersectObject(m)[0]; p.setZ(i, q ? q.point.z + 0.006 : 0); } return g; }
+
+// Jadwal kedip natural tidak metronom (interval bervariasi ±2.2–4.8 dtk per tokoh, transisi 2 tahap ~120ms)
+function statusKedip(t, id, cepat = false, jarang = false) {
+  const skala = cepat ? 0.72 : jarang ? 1.38 : 1.0;
+  let u = (t + id * 1.37) / skala;
+  const pola = [3.1, 4.4, 2.4, 3.8, 4.7, 2.7];
+  const tot = 21.1;
+  u = ((u % tot) + tot) % tot;
+  let acc = 0;
+  for (let i = 0; i < pola.length; i++) {
+    acc += pola[i];
+    const d = Math.abs(u - acc);
+    if (d < 0.045) return 2; // tertutup penuh (~90ms)
+    if (d < 0.085) return 1; // setengah menutup/membuka (~40ms tiap sisi)
+  }
+  return 0;
+}
 
 // ---------- tokoh ----------
 let nomor = 0;
@@ -126,46 +147,57 @@ export function buatTokoh(kunci, D) {
   const la = LP * 0.47, lb = LP - la, tangan = [-1, 1].map((q) => { const a = new THREE.Group(), b = new THREE.Group(), g = new THREE.Group(); a.position.set(q * (BW / 2 + LT * 0.58), BH - LT * 0.42, 0); a.rotation.order = 'XZY'; b.position.y = -la; badan.add(a); a.add(b); pasang(a, [LT, la + LT * 0.75, LT * 1.06], W.lengan, [0, -la / 2 + LT * 0.1, 0]); const pd = D.lenganPendek; pasang(b, [LT * 0.93, lb * 0.72 + LT * 0.3, LT * 0.98], pd ? W.kulit : W.lengan, [0, -lb * 0.36 + LT * 0.15, 0]); pasang(b, [LT * 0.98, lb * 0.36, LT * 1.02], W.kulit, [0, -lb * 0.82, 0]); g.position.set(0, -lb * 0.84, LT * 0.5); b.add(g); return { q, a, b, g }; });
   kepala.position.y = BH + U.leher; badan.add(kepala); if (U.leher > 0.01) pasang(badan, [KW * 0.34, U.leher + 0.08, KD * 0.34], W.kulit, [0, BH + U.leher / 2, 0]); const mk = pasang(kepala, [KW, KH, KD], W.kulit, [0, KH / 2, 0]), wajah = new THREE.Mesh(kulitWajah(mk, KW, KH), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); wajah.position.y = KH / 2; kepala.add(wajah);
   const bagian = D.tambahan?.({ ...ALAT, kepala, badan, genggamKanan: tangan[0].g, genggamKiri: tangan[1].g, lenganKanan: tangan[0].a, lenganKiri: tangan[1].a, ukuran: { kepala: U.kepala, badan: U.badan, lengan: U.lengan, kaki: U.kaki }, warna: W }) || {};
-  // Bayangan kontak lembut di tanah agar tokoh terasa menapak kuat dan tidak melayang/datar
   const kontak = new THREE.Mesh(new THREE.CircleGeometry(BW * 0.78, 32), new THREE.MeshBasicMaterial({ color: '#1b1f2a', transparent: true, opacity: 0.22, depthWrite: false }));
   kontak.rotation.x = -Math.PI / 2; kontak.scale.y = 0.56; kontak.position.y = 0.008; akar.add(kontak);
-  akar.updateMatrixWorld(true); const kotak = new THREE.Box3().setFromObject(kepala), hias = Math.min(KH * 0.7 * s, Math.max(0, kotak.max.y - (PG + BH + U.leher + KH) * s));   // topi atau rambut tinggi ikut dibingkai kamera
+  akar.updateMatrixWorld(true); const kotak = new THREE.Box3().setFromObject(kepala), hias = Math.min(KH * 0.7 * s, Math.max(0, kotak.max.y - (PG + BH + U.leher + KH) * s));
   const gt = GAYA.garis ? GAYA.garis.tebal : 0, zBel = -KT * 0.55 - gt, zDep = TP - KT * 0.55 + gt, ySep = -TH - gt - 0.005;
+  const freqNapas = 1.48 + (id % 4) * 0.14; // siklus ±3.6–4.2 detik, berbeda tiap tokoh agar tidak serempak!
+
   function atur(k, t, bicara = 0, aktif = 0) {
-    const f = id * 1.7, dd = k.duduk !== undefined && k.duduk !== false, tg = dd ? (k.duduk === true ? (PG - paha0 - KT / 2) * s : k.duduk) : 0, p = k.pos || [0, 0, 0], ay = k.ayun || 0, lari = k.lari || 0, lk = (k.jarak || 0) / (KP * (2.2 - 0.3 * lari) * s) * Math.PI * 2, napas = Math.sin(t * 2.2 + f);
+    const f = id * 1.93, dd = k.duduk !== undefined && k.duduk !== false, tg = dd ? (k.duduk === true ? (PG - paha0 - KT / 2) * s : k.duduk) : 0, p = k.pos || [0, 0, 0], ay = k.ayun || 0, lari = k.lari || 0, lk = (k.jarak || 0) / (KP * (2.2 - 0.3 * lari) * s) * Math.PI * 2;
     const eks = k.ekspresi || GAYA.ekspresi[0];
-    // Gerak sekunder berbasis emosi (tertawa memantul ceria, menangis/terharu bergetar halus, kaget tersentak)
-    const tawa = eks === 'tertawa' ? Math.abs(Math.sin(t * 8.5 + f)) : 0;
-    const isak = (eks === 'sedih' || eks === 'terharu') ? Math.sin(t * 5.2 + f) : 0;
+    // Napas hidup selalu jalan (lebih dalam saat napasDalam / gugup / lega / sedih; tertahan saat tahanNapas)
+    const ampNapas = k.tahanNapas ? 0.25 : k.napasDalam ? 1.85 : (eks === 'lelah' || eks === 'sedih' || eks === 'terharu') ? 1.35 : 1.0;
+    const napas = Math.sin(t * freqNapas + f) * ampNapas;
+    // Gerak sekunder berbasis emosi & amplop suara bicara nyata
+    const tawa = eks === 'tertawa' ? Math.abs(Math.sin(t * 8.2 + f)) : 0;
+    const isak = (eks === 'sedih' || eks === 'terharu') ? Math.sin(t * 4.2 + f) : 0;
     const mantulLangkah = ay * KP * (0.072 + 0.055 * lari) * Math.abs(Math.cos(lk)) * s;
-    akar.position.set(p[0], p[1] + (dd ? tg - (PG - KT / 2) * s : 0) + mantulLangkah + tawa * 0.014 * s, p[2]);
+    akar.position.set(p[0], p[1] + (dd ? tg - (PG - KT / 2) * s : 0) + mantulLangkah + tawa * 0.013 * s, p[2]);
     akar.rotation.y = (k.arah || 0) * RAD;
     if (kontak) { kontak.visible = !dd; kontak.position.y = (p[1] - akar.position.y) / s + 0.008; }
-    // Squash & stretch halus saat napas, melangkah, dan tertawa
-    const sy = 1 + 0.012 * napas - 0.028 * ay * Math.abs(Math.sin(lk)) + 0.022 * tawa + 0.01 * isak;
+    // Dada & bahu naik-turun alami mengikuti napas (squash & stretch halus)
+    const sy = 1 + 0.015 * napas - 0.028 * ay * Math.abs(Math.sin(lk)) + 0.020 * tawa + 0.009 * isak;
     const sxz = 1 / Math.sqrt(sy);
     badan.scale.set(sxz, sy, sxz);
-    // Rotasi badan dinamis: condong maju saat jalan/lari, putar bahu berlawanan pinggul, ayun samping alami!
+    // Rotasi badan dinamis: idle napas & geser berat badan tipis + gerak bicara mengikuti aksen suara
     const majuJalan = ay * (5 + 12 * lari);
     const putarBahu = Math.sin(lk) * ay * (8.5 + 7.5 * lari);
-    const goyangSamping = Math.cos(lk) * ay * (3.2 + 2.2 * lari) + (1 - ay) * 1.4 * Math.sin(t * 1.35 + f);
+    const goyangSamping = Math.cos(lk) * ay * (3.2 + 2.2 * lari) + (1 - ay) * 1.15 * Math.sin(t * 1.05 + f);
+    const aksenSuara = bicara * aktif;
     badan.rotation.set(
-      ((k.bungkuk || 0) + majuJalan + aktif * (2.2 + 1.8 * Math.sin(t * 3.1 + f)) - tawa * 3.5 + isak * 1.4) * RAD,
-      ((k.putar || 0) + putarBahu + aktif * 2.8 * Math.sin(t * 2.3 + f)) * RAD,
+      ((k.bungkuk || 0) + majuJalan + napas * 0.8 + aksenSuara * 2.4 - tawa * 3.0 + isak * 1.2) * RAD,
+      ((k.putar || 0) + putarBahu + aktif * 2.1 * Math.sin(t * 2.1 + f)) * RAD,
       ((k.condong || 0) + goyangSamping) * RAD
     );
-    // Gerak kepala organik: stabilisasi balik terhadap putaran bahu + angguk langkah + gerak emosi
+    // Gerak kepala organik: ikut napas mikro, angguk pada kata beraksen suara, rahang turun sangat tipis saat vokal lebar
+    const anggukSuara = aksenSuara * 4.2 * (0.4 + 0.6 * Math.sin(t * 6.4 + f));
+    const miringSuara = aktif * 2.8 * Math.sin(t * 2.4 + f);
     kepala.rotation.set(
-      ((k.angguk || 0) - majuJalan * 0.45 + 1.6 * Math.sin(t * 1.4 + f) + ay * 3.5 * Math.cos(lk * 2) - tawa * 5.5 + isak * 2.2 + aktif * (2.8 * Math.sin(t * 5.3 + f) + 1.4 * Math.sin(t * 8.7))) * RAD,
-      ((k.toleh || 0) - putarBahu * 0.55 + 2.2 * Math.sin(t * 0.9 + f * 2)) * RAD,
-      ((k.miring || 0) - goyangSamping * 0.45 + 2.0 * Math.sin(t * 1.15 + f) + aktif * 3.0 * Math.sin(t * 2.9 + f)) * RAD
+      ((k.angguk || 0) - majuJalan * 0.45 + 1.15 * napas + ay * 3.5 * Math.cos(lk * 2) - tawa * 4.8 + isak * 1.8 + anggukSuara) * RAD,
+      ((k.toleh || 0) - putarBahu * 0.55 + 1.5 * Math.sin(t * 0.85 + f * 1.7)) * RAD,
+      ((k.miring || 0) - goyangSamping * 0.45 + 1.25 * Math.sin(t * 0.95 + f) + miringSuara) * RAD
     );
     let minKaki = Infinity;
     kaki.forEach((q, i) => {
       const o = i ? Math.PI : 0, a = Math.sin(lk + o) * ay, n = Math.max(0, Math.cos(lk + o)) * ay, dorong = Math.max(0, -a) * lari;
       if (dd) {
-        const g = tg > (PG - paha0) * s * 1.1 ? 0.09 * Math.sin(t * 2.8 + i * 2 + f) : 0;
-        q.a.rotation.x = -Math.PI / 2; q.b.rotation.x = Math.PI / 2 + g; q.c.rotation.x = 0;
+        if (k.selonjor) {
+          q.a.rotation.x = -Math.PI / 2; q.b.rotation.x = 0.08 + 0.03 * Math.sin(t * 1.8 + i * 2 + f); q.c.rotation.x = 0.14;
+        } else {
+          const g = tg > (PG - paha0) * s * 1.1 ? 0.06 * Math.sin(t * 2.2 + i * 2 + f) : 0;
+          q.a.rotation.x = -Math.PI / 2; q.b.rotation.x = Math.PI / 2 + g; q.c.rotation.x = 0;
+        }
       } else {
         q.a.rotation.x = -a * (rok ? 0.34 : 0.58 + 0.34 * lari) - n * (rok ? 0.14 : 0.28 + 0.22 * lari);
         q.b.rotation.x = n * (rok ? 0.32 : 0.84 + 0.5 * lari) + dorong * 0.42;
@@ -177,18 +209,32 @@ export function buatTokoh(kunci, D) {
     if (!dd && minKaki < Infinity) { const batas = p[1] - minKaki * s; if (akar.position.y < batas) akar.position.y = batas; }
     if (rok) { rA.rotation.x = dd ? -Math.PI / 2 : 0.05 * Math.sin(lk) * ay; rB.rotation.x = dd ? Math.PI / 2 : -0.06 * Math.sin(lk) * ay; }
     tangan.forEach((q, i) => {
-      const v = pose(i ? k.tanganKiri : k.tanganKanan);
+      const pName = i ? k.tanganKiri : k.tanganKanan;
+      const v = pose(pName);
       const ayunLengan = Math.sin(lk + (i ? 0 : Math.PI)) * ay * (38 + 24 * lari);
       const lagSiku = Math.max(0, Math.sin(lk + (i ? 0 : Math.PI) - 0.45)) * ay * (18 + 18 * lari);
-      const gerakNapas = (1 - ay) * (2.0 * Math.sin(t * 2.1 + f + i * 1.4));
+      const gerakNapas = (1 - ay) * (1.8 * napas);
+      const ketikJari = (k.ketikHP && i === 0) ? Math.sin(t * 22 + f) * 1.4 : (pName === 'ketik') ? Math.sin(t * 16 + i * 2.4) * 3.8 : 0;
+      const bahuAngkat = (k.bahu || 0);
+      // Saat pegang HP, tangan kanan bergerak mikro mengikuti napas & ketikan (tidak merusak kestabilan close-up layar!)
+      const bicaraLengan = (pName === 'pegang' && i === 0) ? aksenSuara * 1.2 : aksenSuara * (5.5 * Math.sin(t * 4.2 + i * 1.9) + 2.5 * Math.sin(t * 6.5 + i));
       q.a.rotation.set(
-        -(v[0] + ayunLengan + gerakNapas + aktif * (6 * Math.sin(t * 4.1 + i * 1.9) + 3.5 * Math.sin(t * 6.7 + i))) * RAD,
+        -(v[0] + ayunLengan + gerakNapas + bicaraLengan + ketikJari) * RAD,
         -q.q * v[2] * RAD,
-        q.q * (v[1] + 1.8 * napas + tawa * 4) * RAD
+        q.q * (v[1] + 1.5 * napas + tawa * 3.5 + bahuAngkat * 2.2) * RAD
       );
-      q.b.rotation.x = -Math.max(0, v[3] + Math.abs(ayunLengan) * 0.45 + lagSiku + lari * ay * 32) * RAD;
+      q.b.rotation.x = -Math.max(0, v[3] + Math.abs(ayunLengan) * 0.45 + lagSiku + lari * ay * 32 + ketikJari * 0.8) * RAD;
     });
-    const tx = teksturWajah(T, eks, (t + f * 1.3) % 3.2 < 0.12, bicara > 0.55 ? 2 : bicara > 0.2 ? 1 : 0); if (wajah.material.map !== tx) { wajah.material.map = tx; wajah.material.needsUpdate = true; } akar.visible = k.tampil !== false;
+    // Kedip natural (lebih cepat saat gugup/malu, lebih jarang saat fokus menatap layar HP)
+    const kedip = statusKedip(t, id, eks === 'malu' || !!k.gugup, !!k.fokusHP);
+    // 4-tahap lip-sync dari amplop suara asli (0=diam total, 1=buka kecil/transisi, 2=bicara sedang, 3=vokal keras)
+    const mulut = bicara > 0.62 ? 3 : bicara > 0.30 ? 2 : bicara > 0.11 ? 1 : 0;
+    const lirik = k.lirik ?? (k.fokusHP ? 0 : Math.abs(Math.sin(t * 0.55 + f)) > 0.86 ? Math.sign(Math.sin(t * 0.31 + f)) : 0);
+    const lirikY = k.lirikY ?? (k.fokusHP ? 1 : 0);
+    const alis = k.alis ?? (aksenSuara > 0.58 ? 1 : 0);
+    const tx = teksturWajah(T, eks, kedip, mulut, lirik, lirikY, alis);
+    if (wajah.material.map !== tx) { wajah.material.map = tx; wajah.material.needsUpdate = true; }
+    akar.visible = k.tampil !== false;
   }
   return { akar, badan, kepala, kaki, tangan, bagian, atur, hias, skala: s, pinggul: PG * s, tebalKaki: KT * s, tinggi: (PG + BH + U.leher + KH) * s, dudukan: (PG - paha0 - KT / 2) * s, lebar: (BW + 2 * LT) * s, genggamKanan: tangan[0].g, genggamKiri: tangan[1].g };
 }

@@ -114,13 +114,23 @@ export const GAYA = {
     for (const s of [-1, 1]) {
       const mx = s * 84;
       const my = -16;
+      const gX = (e.lirik || 0) * 11;
+      const gY = (e.lirikY || 0) * 8;
+      const alisShift = (e.alis || 0) * -10;
 
-      if (e.kedip) {
+      if (e.kedip === 2 || e.kedip === true) {
         x.strokeStyle = tinta;
         x.lineWidth = 12;
         x.beginPath();
-        x.moveTo(mx - 24, my + 4);
-        x.quadraticCurveTo(mx, my + 18, mx + 24, my + 4);
+        x.moveTo(mx - 24, my + 6);
+        x.quadraticCurveTo(mx, my + 18, mx + 24, my + 6);
+        x.stroke();
+      } else if (e.kedip === 1) {
+        x.strokeStyle = tinta;
+        x.lineWidth = 12;
+        x.beginPath();
+        x.moveTo(mx - 24, my + 2);
+        x.quadraticCurveTo(mx, my + 9, mx + 24, my + 2);
         x.stroke();
       } else if (nama === 'senang' || nama === 'tertawa' || nama === 'bangga') {
         x.strokeStyle = tinta;
@@ -132,19 +142,20 @@ export const GAYA = {
       } else {
         const rx = nama === 'kaget' ? 24 : 21;
         const ry = nama === 'kaget' ? 35 : nama === 'terharu' ? 30 : nama === 'lelah' ? 20 : 28;
-        const lirik = nama === 'malu' ? 8 : nama === 'bingung' ? -6 : 0;
+        const lirik = (nama === 'malu' ? 8 : nama === 'bingung' ? -6 : 0) + gX;
+        const ly = (nama === 'lelah' ? 6 : 0) + gY;
 
         // Bola mata oval lembut
         x.fillStyle = tinta;
         x.beginPath();
-        x.ellipse(mx + lirik, my + (nama === 'lelah' ? 6 : 0), rx, ry, 0, 0, Math.PI * 2);
+        x.ellipse(mx + lirik, my + ly, rx, ry, 0, 0, Math.PI * 2);
         x.fill();
 
         // Titik kilau hangat
         if (nama !== 'lelah') {
           x.fillStyle = '#ffffff';
           x.beginPath();
-          x.arc(mx + lirik + 7, my - 10, nama === 'terharu' ? 9 : 7, 0, Math.PI * 2);
+          x.arc(mx + lirik + 7, my + ly - 10, nama === 'terharu' ? 9 : 7, 0, Math.PI * 2);
           x.fill();
         }
 
@@ -198,38 +209,38 @@ export const GAYA = {
         }
       }
 
-      // Alis tipis melengkung sesuai emosi
+      // Alis tipis melengkung sesuai emosi + gerak alis dinamis
       x.strokeStyle = tinta;
       x.lineWidth = 9;
       x.beginPath();
       if (nama === 'penasaran') {
-        const naik = s === 1 ? -18 : 2;
+        const naik = (s === 1 ? -18 : 2) + alisShift;
         x.moveTo(mx - 24, my - 46 + naik);
         x.quadraticCurveTo(mx, my - 60 + naik, mx + 24, my - 46 + naik);
       } else if (nama === 'bingung') {
-        const yKiri = s === -1 ? -46 : -62;
-        const yKanan = s === -1 ? -60 : -46;
+        const yKiri = (s === -1 ? -46 : -62) + alisShift;
+        const yKanan = (s === -1 ? -60 : -46) + alisShift;
         x.moveTo(mx - 24, my + yKiri);
         x.quadraticCurveTo(mx, my + (yKiri + yKanan) / 2 - 8, mx + 24, my + yKanan);
       } else if (nama === 'terharu' || nama === 'malu' || nama === 'sedih') {
-        x.moveTo(mx - s * 24, my - 62);
-        x.quadraticCurveTo(mx, my - 56, mx + s * 24, my - 44);
+        x.moveTo(mx - s * 24, my - 62 + alisShift);
+        x.quadraticCurveTo(mx, my - 56 + alisShift, mx + s * 24, my - 44 + alisShift);
       } else if (nama === 'kesal') {
-        x.moveTo(mx - s * 26, my - 44);
-        x.lineTo(mx + s * 26, my - 62);
+        x.moveTo(mx - s * 26, my - 44 + alisShift);
+        x.lineTo(mx + s * 26, my - 62 + alisShift);
       } else if (nama === 'kaget') {
-        x.moveTo(mx - 24, my - 62);
-        x.quadraticCurveTo(mx, my - 80, mx + 24, my - 62);
+        x.moveTo(mx - 24, my - 62 + alisShift);
+        x.quadraticCurveTo(mx, my - 80 + alisShift, mx + 24, my - 62 + alisShift);
       } else if (nama === 'bangga') {
-        const naik = s === 1 ? -12 : -4;
+        const naik = (s === 1 ? -12 : -4) + alisShift;
         x.moveTo(mx - 24, my - 48 + naik);
         x.quadraticCurveTo(mx, my - 64 + naik, mx + 24, my - 48 + naik);
       } else if (nama === 'lelah') {
-        x.moveTo(mx - 24, my - 42);
-        x.lineTo(mx + 24, my - 42);
+        x.moveTo(mx - 24, my - 42 + alisShift);
+        x.lineTo(mx + 24, my - 42 + alisShift);
       } else {
-        x.moveTo(mx - 22, my - 52);
-        x.quadraticCurveTo(mx, my - 58, mx + 22, my - 52);
+        x.moveTo(mx - 22, my - 52 + alisShift);
+        x.quadraticCurveTo(mx, my - 58 + alisShift, mx + 22, my - 52 + alisShift);
       }
       x.stroke();
     }
@@ -243,22 +254,45 @@ export const GAYA = {
       x.fill();
     }
 
-    // Mulut
+    // Mulut (4 tahap halus mengikuti amplop suara: 0=diam, 1=buka kecil/jeda frasa, 2=bicara sedang, 3=vokal lebar/senyum bicara)
     x.strokeStyle = tinta;
     x.fillStyle = tinta;
     x.lineWidth = 11;
     const by = 82;
 
     if (e.mulut) {
-      const rx = e.mulut === 2 ? 26 : 19;
-      const ry = e.mulut === 2 ? 24 : 13;
-      x.beginPath();
-      x.ellipse(0, by + 4, rx, ry, 0, 0, Math.PI * 2);
-      x.fill();
-      x.fillStyle = '#d97a6c';
-      x.beginPath();
-      x.ellipse(0, by + 11, rx * 0.62, ry * 0.42, 0, 0, Math.PI * 2);
-      x.fill();
+      const senyumBicara = nama === 'senang' || nama === 'tertawa' || nama === 'malu' || nama === 'bangga';
+      if (e.mulut === 1) {
+        // Buka kecil halus (jeda antarfrasa / transisi konsonan)
+        x.beginPath();
+        x.ellipse(0, by + 4, senyumBicara ? 20 : 15, 7, 0, 0, Math.PI * 2);
+        x.fill();
+      } else {
+        const rx = e.mulut >= 3 ? (senyumBicara ? 28 : 25) : (senyumBicara ? 23 : 19);
+        const ry = e.mulut >= 3 ? 21 : 14;
+        if (senyumBicara) {
+          // Senyum bicara bentuk D-lembut agar tetap hangat saat berbicara
+          x.beginPath();
+          x.moveTo(-rx, by - 1);
+          x.quadraticCurveTo(0, by + 4, rx, by - 1);
+          x.quadraticCurveTo(rx * 0.78, by + ry * 1.45, 0, by + ry * 1.45);
+          x.quadraticCurveTo(-rx * 0.78, by + ry * 1.45, -rx, by - 1);
+          x.closePath();
+          x.fill();
+          x.fillStyle = '#d97a6c';
+          x.beginPath();
+          x.ellipse(0, by + ry * 0.85, rx * 0.56, ry * 0.36, 0, 0, Math.PI * 2);
+          x.fill();
+        } else {
+          x.beginPath();
+          x.ellipse(0, by + 5, rx, ry, 0, 0, Math.PI * 2);
+          x.fill();
+          x.fillStyle = '#d97a6c';
+          x.beginPath();
+          x.ellipse(0, by + 5 + ry * 0.38, rx * 0.58, ry * 0.38, 0, 0, Math.PI * 2);
+          x.fill();
+        }
+      }
     } else if (nama === 'tertawa') {
       x.beginPath();
       x.arc(0, by - 4, 30, 0, Math.PI);

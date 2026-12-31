@@ -1,16 +1,16 @@
 # 🎬 CATATAN PROYEK & CHECKPOINT SERIAL ANIMASI "MUSE" (FEIL & CINDY)
 
-> **Terakhir diperbarui:** 30 Desember 2026 (Checkpoint `proyek8` / Part 05 selesai & terverifikasi)  
+> **Terakhir diperbarui:** 31 Desember 2026 (Checkpoint **Part 01 Remake Kompleks `proyek4/`** selesai & terverifikasi; `proyek8` / Part 05 selesai)  
 > **Repositori GitHub:** `https://github.com/tengkuthufeiladdausy-cyber/muse` (branch `main`)  
-> **Tujuan dokumen ini:** Menyimpan seluruh riwayat keputusan kreatif, katalog karakter, daftar dunia 3D, aturan kualitas anti-bug, alur cerita Part 01–05, serta panduan melanjutkan ke **Part 06 (`proyek9/`)** apabila sesi login habis atau berganti perangkat.
+> **Tujuan dokumen ini:** Menyimpan seluruh riwayat keputusan kreatif, katalog karakter, daftar dunia 3D, aturan kualitas anti-bug, alur cerita Part 01–05, serta panduan melanjutkan produksi apabila sesi login habis atau berganti perangkat.
 
 ---
 
-## 1. Status Proyek Saat Ini (Siap Lanjut ke Part 06!)
+## 1. Status Proyek Saat Ini
 
 | Folder | Episode | Status | Catatan Utama |
 |---|---|---|---|
-| `proyek4/` | **Part 01 — Awal Cerita** | ✅ Selesai & pushed | Dunia kota diperluas (mal, warung kopi, taman, dll.), Feil & Cindy hanya berinteraksi lewat chat. |
+| `proyek4/` | **Part 01 — Awal Cerita (Remake Kompleks)** | ✅ Selesai & terverifikasi (0 catatan `periksa`) | **31 shot · 217,2 detik (~3m 37d) · 31/31 VO ElevenLabs baru sinkron 1:1.** Upgrade `layarHP` 256×512 di genggaman + `dollyHP` close-up tegak rapi (tanpa `chatPanel` raksasa), 100% beda kamar (`kamarFeil` vs `kamarCindy`), lip-sync amplop suara per suku kata (`suara/amplop.json`), napas asinkron, kedip natural, `Feil ❤️` / `Cindy ❤️`. **Siap render Colab!** |
 | `proyek5/` | **Part 02 — Secangkir Kopi** | ✅ Approved & pushed | Pertemuan langsung pertama di salon nail art Cibinong (`salonNailArt`, `komplekCibinong`). |
 | `proyek6/` | **Part 03 — Hari-Hari di Cibinong** | ✅ Approved & pushed | Masa pacaran di Cibinong (Solaria, Timezone, Puncak, toko boneka, gereja salib tunggal, VC doa bersama split-screen). |
 | `proyek7/` | **Part 04 — Natal yang Tertunda** | ✅ Approved & pushed | Kak Vina (antagonis) menghasut orang tua Feil; Natal terpisah pertama; GrabCar ke Bandara Jakarta (CGK T3) → Bandara Manado (MDC) → `kamarCindyManado`. |

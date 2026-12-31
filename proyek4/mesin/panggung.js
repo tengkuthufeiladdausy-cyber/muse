@@ -264,6 +264,18 @@ function lembarDunia(nama) {
 
 // ---------- waktu cerita ----------
 let data = {}; try { const r = await fetch('/suara/durasi.json'); if (r.ok) data = await r.json(); } catch { /* belum ada suara */ }
+let amplop = {}; try { const r = await fetch('/suara/amplop.json'); if (r.ok) amplop = await r.json(); } catch { /* belum ada amplop */ }
+function amplopBicara(file, dt) {
+  const arr = amplop[file];
+  if (arr && arr.length) {
+    const idx = dt * 30;
+    const i0 = Math.floor(idx), i1 = Math.min(arr.length - 1, i0 + 1);
+    if (i0 < 0 || i0 >= arr.length) return 0;
+    const fr = idx - i0;
+    return ((arr[i0] * (1 - fr) + arr[i1] * fr) || 0) / 100;
+  }
+  return 0.5 + 0.5 * Math.sin(dt * 21) * Math.sin(dt * 7.3 + 1);
+}
 let t0 = 0, nd = 0; const SHOT = (CERITA.shot || []).map((s, i) => { let akhir = 0; const dialog = (s.dialog || []).map((d, j) => { nd++; const file = d.suara || `${String(nd).padStart(2, '0')}_${d.siapa}`, a = data[file], mulai = d.mulai ?? (j ? akhir + (d.jeda ?? 0.35) : d.jeda ?? 0.4); akhir = mulai + (a?.detik || d.lama || 0.4 + d.teks.length * 0.07); return { ...d, mulai, akhir, file, ada: a?.nama || null }; }), dur = Math.max(s.dur || 0, akhir ? akhir + (s.sisa ?? 0.6) : 0), q = { ...s, no: i + 1, mulai: t0, dialog, dur: Math.round(dur * FPS) / FPS }; t0 += q.dur; return q; });
 const TOTAL = Math.round(t0 * FPS);
 function belumSiap() { const k = [], a = CERITA.asli || {}; if (!Object.keys(SET).length) k.push('belum ada dunia di dunia.js'); for (const n of ['aturan', 'masalah', 'inti', 'dariPengalaman']) if (!a[n] || a[n].trim().length < 8) k.push(`cerita.js: asli.${n} belum diisi`); if (!SHOT.length) k.push('cerita.js: belum ada shot'); return k; }
@@ -276,48 +288,133 @@ function subtitle(d, t, posisi) {
   x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.globalAlpha = 0.3 + 0.7 * Math.min(1, (t - a) / 0.12); const y0 = H * (posisi ?? G.posisi ?? 0.72); baris.forEach((q, i) => { const y = y0 + (i - (baris.length - 1) / 2) * px * 1.18; if (G.tepi) { x.lineWidth = px * (G.tebalTepi ?? 0.26); x.strokeStyle = G.tepi; x.strokeText(q, W / 2, y); } x.fillStyle = CERITA.warnaTeks?.[d.siapa] || G.warna || '#ffffff'; x.fillText(q, W / 2, y); }); x.restore();
 }
 const campur = (a, b, k) => a.map((v, i) => v + ((b || a)[i] - v) * k);
-/** Kamera sinematik. Mendukung gerak: maju, mundur, kiri, kanan, naik, orbitKiri, orbitKanan, rendahNaik, turunDekat, dollyCepat, sampingKiri, sampingKanan, diam + napas, getar, miring, sudutAkhir. */
+// Ambil sub-bagian aktif bila shot punya pergantian kamar (mis. Shot 22 & Shot 28 beda kamar!)
+function bagianAktif(S, t) {
+  if (!S.bagian?.length) return { sub: S, lt: t, ldur: S.dur };
+  let awal = 0;
+  for (let i = 0; i < S.bagian.length; i++) {
+    const b = S.bagian[i];
+    const sampai = b.sampai ?? S.dur;
+    if (t < sampai - 1e-6 || i === S.bagian.length - 1) {
+      return { sub: { ...S, ...b, dur: Math.max(0.1, sampai - awal) }, lt: Math.max(0, t - awal), ldur: Math.max(0.1, sampai - awal) };
+    }
+    awal = sampai;
+  }
+  return { sub: S, lt: t, ldur: S.dur };
+}
+// Hitung faktor dollyHP (0 = kamera tokoh, 1 = close-up layar HP di tangan tokoh!)
+function faktorDollyHP(sub, lt) {
+  const dh = sub.dollyHP;
+  if (!dh) return 0;
+  const [m0, m1] = dh.masuk || [0, 0.8];
+  const masuk = halus(lt, m0, m1);
+  if (!dh.keluar) return masuk;
+  const [k0, k1] = dh.keluar;
+  return masuk * (1 - halus(lt, k0, k1));
+}
+const _vPos = new THREE.Vector3(), _vNorm = new THREE.Vector3(), _vRight = new THREE.Vector3(), _vUp = new THREE.Vector3(), _qRot = new THREE.Quaternion();
+function kameraHP(tokohNama, dh) {
+  const T = TOKOH[tokohNama];
+  const mesh = T?.bagian?.layarHP?.mesh;
+  if (!mesh) return null;
+  T.akar.updateMatrixWorld(true);
+  mesh.getWorldPosition(_vPos);
+  mesh.getWorldQuaternion(_qRot);
+  _vNorm.set(0, 0, 1).applyQuaternion(_qRot).normalize();
+  _vRight.set(1, 0, 0).applyQuaternion(_qRot).normalize();
+  _vUp.set(0, 1, 0).applyQuaternion(_qRot).normalize();
+  const jr = (dh.jarak ?? 0.255) * 1.22;
+  // Sedikit bergeser tipis agar seluruh bezel HP & jari penggenggam tampil lapang dan tegak rapi!
+  const dari = [
+    _vPos.x + _vNorm.x * jr + _vRight.x * 0.008,
+    _vPos.y + _vNorm.y * jr - _vUp.y * 0.004,
+    _vPos.z + _vNorm.z * jr + _vRight.z * 0.008,
+  ];
+  const lihat = [_vPos.x, _vPos.y - _vUp.y * 0.006, _vPos.z];
+  return { dari, lihat, fov: dh.fov ?? 30, up: [_vUp.x, _vUp.y, _vUp.z] };
+}
+/** Kamera sinematik. Mendukung gerak: maju, mundur, kiri, kanan, naik, orbitKiri, orbitKanan, rendahNaik, turunDekat, dollyCepat, sampingKiri, sampingKanan, diam + napas, getar, miring, sudutAkhir, bidang:'hp', serta dollyHP. */
 function kameraPada(S, t) {
   const K = S.kamera, k = halus(t, 0, S.dur), v = K.fov || 35;
-  const napasAmp = K.napas === false ? 0 : (typeof K.napas === 'number' ? K.napas : 0.014);
+  const napasAmp = K.napas === false ? 0 : (typeof K.napas === 'number' ? K.napas : 0.012);
   const nx = napasAmp ? Math.sin(t * 1.35 + S.no) * napasAmp : 0;
   const ny = napasAmp ? Math.cos(t * 1.05 + S.no * 1.7) * napasAmp * 0.75 : 0;
   const gAmp = typeof K.getar === 'function' ? K.getar(t) : (K.getar || 0);
   const gx = gAmp ? Math.sin(t * 53.1) * gAmp : 0;
   const gy = gAmp ? Math.cos(t * 67.7) * gAmp * 0.85 : 0;
   const miring = (typeof K.miring === 'function' ? K.miring(t) : (K.miring || 0)) * Math.PI / 180;
+  let res;
+  if (K.bidang === 'hp' && K.fokus?.[0]) {
+    const kh = kameraHP(K.fokus[0], K);
+    if (kh) return { ...kh, miring };
+  }
   if (!K.fokus) {
     const d0 = campur(K.dari, K.dariAkhir, k), l0 = campur(K.lihat, K.lihatAkhir, k);
-    return { dari: [d0[0] + nx + gx, d0[1] + ny + gy, d0[2]], lihat: [l0[0] + gx * 0.5, l0[1] + gy * 0.5, l0[2]], fov: v + ((K.fovAkhir ?? v) - v) * k, miring };
+    res = { dari: [d0[0] + nx + gx, d0[1] + ny + gy, d0[2]], lihat: [l0[0] + gx * 0.5, l0[1] + gy * 0.5, l0[2]], fov: v + ((K.fovAkhir ?? v) - v) * k, miring, up: [0, 1, 0] };
+  } else {
+    const a = S.tokoh ? S.tokoh(K.ikut ? t : (K.saat ?? S.dur * 0.6), S.dialog) : {}, f = K.fokus.map((n) => { const q = a[n], T = TOKOH[n]; if (!q || !T) throw new Error(`Shot ${S.no}: kamera fokus ke "${n}", tapi tokoh itu tidak ada di shot ini`); const p = q.pos || [0, 0, 0], tg = q.duduk !== undefined && q.duduk !== false ? T.tinggi - T.dudukan + (q.duduk === true ? 0 : q.duduk - T.dudukan) : 0; return { p, T, atas: p[1] + T.tinggi - (tg ? T.pinggul - T.dudukan - (q.duduk === true ? 0 : q.duduk - T.dudukan) - T.tebalKaki / 2 : 0) }; });
+    const porsi = { lebar: 1.32, badan: 0.98, dada: 0.72, wajah: 0.48 }[K.bidang || 'badan']; if (!porsi) throw new Error(`Shot ${S.no}: bidang "${K.bidang}" tidak ada. Pilihan: lebar, badan, dada, wajah`);
+    const orbitDeg = { orbitKiri: -14 * (k - 0.5), orbitKanan: 14 * (k - 0.5) }[K.gerak] || 0;
+    const sdDeg = K.sudutAkhir !== undefined ? (K.sudut || 0) + (K.sudutAkhir - (K.sudut || 0)) * k : (K.sudut || 0) + orbitDeg;
+    const sd = sdDeg * Math.PI / 180, kn = [Math.cos(sd), -Math.sin(sd)], pr = f.map((q) => q.p[0] * kn[0] + q.p[2] * kn[1]), sb = (T) => K.bidang === 'wajah' ? GAYA.tubuh.kepala[0] * T.skala * 0.72 : T.lebar * (K.bidang === 'dada' ? 0.46 : 0.56), kiri = Math.min(...f.map((q, i) => pr[i] - sb(q.T))), kanan = Math.max(...f.map((q, i) => pr[i] + sb(q.T))), besar = Math.max(...f.map((q) => q.T.tinggi)), tan = Math.tan(v * Math.PI / 360);
+    let hv = Math.max((besar + Math.max(...f.map((q) => q.T.hias))) * porsi, (kanan - kiri) * 1.06 * H / W);
+    hv *= { maju: 1.1 - 0.1 * k, mundur: 1 + 0.13 * k, dollyCepat: 1.18 - 0.22 * k, rendahNaik: 1.08 - 0.08 * k, turunDekat: 1.14 - 0.14 * k }[K.gerak] || 1;
+    const jr = hv / 2 / tan;
+    const geser = ((kiri + kanan) / 2 - pr.reduce((x, y) => x + y, 0) / f.length) + ({ kiri: 0.06 - 0.12 * k, kanan: -0.06 + 0.12 * k, sampingKiri: 0.14 - 0.28 * k, sampingKanan: -0.14 + 0.28 * k }[K.gerak] || 0) * hv;
+    const cx = f.reduce((x, q) => x + q.p[0], 0) / f.length + kn[0] * geser, cz = f.reduce((x, q) => x + q.p[2], 0) / f.length + kn[1] * geser, atas = Math.max(...f.map((q) => q.atas)), hias = Math.max(...f.map((q) => q.T.hias)), dasar = Math.min(...f.map((q) => q.p[1]));
+    const kepala = GAYA.tubuh.kepala[1] * besar / (Math.max(...f.map((q) => q.T.tinggi / q.T.skala))), muka = atas - kepala * 0.5 + hias * 0.5;
+    const ly = Math.max(muka - (W >= H ? 0.1 : 0.14) * hv, Math.min(dasar + hv * 0.36, muka)) + (K.gerak === 'naik' ? (0.08 - 0.08 * k) * -hv : 0);
+    const tinggiBase = K.gerak === 'rendahNaik' ? -0.18 + 0.22 * k : K.gerak === 'turunDekat' ? 0.22 - 0.16 * k : (K.tinggi ?? 0.06);
+    res = { dari: [cx + Math.sin(sd) * jr + nx + gx, Math.max(0.28, ly + tinggiBase * jr + ny + gy), cz + Math.cos(sd) * jr], lihat: [cx + gx * 0.4, ly + gy * 0.4, cz], fov: v, miring, up: [0, 1, 0] };
   }
-  const a = S.tokoh ? S.tokoh(K.ikut ? t : (K.saat ?? S.dur * 0.6), S.dialog) : {}, f = K.fokus.map((n) => { const q = a[n], T = TOKOH[n]; if (!q || !T) throw new Error(`Shot ${S.no}: kamera fokus ke "${n}", tapi tokoh itu tidak ada di shot ini`); const p = q.pos || [0, 0, 0], tg = q.duduk !== undefined && q.duduk !== false ? T.tinggi - T.dudukan + (q.duduk === true ? 0 : q.duduk - T.dudukan) : 0; return { p, T, atas: p[1] + T.tinggi - (tg ? T.pinggul - T.dudukan - (q.duduk === true ? 0 : q.duduk - T.dudukan) - T.tebalKaki / 2 : 0) }; });
-  const porsi = { lebar: 1.32, badan: 0.98, dada: 0.72, wajah: 0.48 }[K.bidang || 'badan']; if (!porsi) throw new Error(`Shot ${S.no}: bidang "${K.bidang}" tidak ada. Pilihan: lebar, badan, dada, wajah`);
-  const orbitDeg = { orbitKiri: -14 * (k - 0.5), orbitKanan: 14 * (k - 0.5) }[K.gerak] || 0;
-  const sdDeg = K.sudutAkhir !== undefined ? (K.sudut || 0) + (K.sudutAkhir - (K.sudut || 0)) * k : (K.sudut || 0) + orbitDeg;
-  const sd = sdDeg * Math.PI / 180, kn = [Math.cos(sd), -Math.sin(sd)], pr = f.map((q) => q.p[0] * kn[0] + q.p[2] * kn[1]), sb = (T) => K.bidang === 'wajah' ? GAYA.tubuh.kepala[0] * T.skala * 0.72 : T.lebar * (K.bidang === 'dada' ? 0.46 : 0.56), kiri = Math.min(...f.map((q, i) => pr[i] - sb(q.T))), kanan = Math.max(...f.map((q, i) => pr[i] + sb(q.T))), besar = Math.max(...f.map((q) => q.T.tinggi)), tan = Math.tan(v * Math.PI / 360);
-  let hv = Math.max((besar + Math.max(...f.map((q) => q.T.hias))) * porsi, (kanan - kiri) * 1.06 * H / W);
-  hv *= { maju: 1.1 - 0.1 * k, mundur: 1 + 0.13 * k, dollyCepat: 1.18 - 0.22 * k, rendahNaik: 1.08 - 0.08 * k, turunDekat: 1.14 - 0.14 * k }[K.gerak] || 1;
-  const jr = hv / 2 / tan;
-  const geser = ((kiri + kanan) / 2 - pr.reduce((x, y) => x + y, 0) / f.length) + ({ kiri: 0.06 - 0.12 * k, kanan: -0.06 + 0.12 * k, sampingKiri: 0.14 - 0.28 * k, sampingKanan: -0.14 + 0.28 * k }[K.gerak] || 0) * hv;
-  const cx = f.reduce((x, q) => x + q.p[0], 0) / f.length + kn[0] * geser, cz = f.reduce((x, q) => x + q.p[2], 0) / f.length + kn[1] * geser, atas = Math.max(...f.map((q) => q.atas)), hias = Math.max(...f.map((q) => q.T.hias)), dasar = Math.min(...f.map((q) => q.p[1]));
-  const kepala = GAYA.tubuh.kepala[1] * besar / (Math.max(...f.map((q) => q.T.tinggi / q.T.skala))), muka = atas - kepala * 0.5 + hias * 0.5;
-  const ly = Math.max(muka - (W >= H ? 0.1 : 0.14) * hv, Math.min(dasar + hv * 0.36, muka)) + (K.gerak === 'naik' ? (0.08 - 0.08 * k) * -hv : 0);
-  const tinggiBase = K.gerak === 'rendahNaik' ? -0.18 + 0.22 * k : K.gerak === 'turunDekat' ? 0.22 - 0.16 * k : (K.tinggi ?? 0.06);
-  return { dari: [cx + Math.sin(sd) * jr + nx + gx, Math.max(0.28, ly + tinggiBase * jr + ny + gy), cz + Math.cos(sd) * jr], lihat: [cx + gx * 0.4, ly + gy * 0.4, cz], fov: v, miring };
+  const uHP = faktorDollyHP(S, t);
+  if (uHP > 0.001) {
+    const kh = kameraHP(S.dollyHP.tokoh || K.fokus?.[0], S.dollyHP);
+    if (kh) {
+      res = {
+        dari: campur(res.dari, kh.dari, uHP),
+        lihat: campur(res.lihat, kh.lihat, uHP),
+        fov: res.fov + (kh.fov - res.fov) * uHP,
+        miring: res.miring * (1 - uHP),
+        up: campur([0, 1, 0], kh.up, uHP * 0.88),
+      };
+    }
+  }
+  return res;
 }
 function gambar(f, polos, tanpaRender = false) {
-  const T = Math.min(f, TOTAL - 1) / FPS, S = SHOT.find((s) => T < s.mulai + s.dur - 1e-6) || SHOT[SHOT.length - 1], t = T - S.mulai, D = SET[S.dunia]; if (!D) throw new Error(`Shot ${S.no}: dunia "${S.dunia}" tidak ada. Pilihan: ${Object.keys(SET).join(', ')}`); sembunyi(); D.akar.visible = true; D.gerak?.(T, t, S);
-  const { dari, lihat, fov, miring } = kameraPada(S, t); kam.position.set(...dari); kam.lookAt(...lihat); if (miring) kam.rotation.z += miring; kam.fov = fov; terangi(cahaya(S.cahaya || (D.cahaya || Object.keys(CAHAYA))[0], `Shot ${S.no}`), lihat, S.titik);
-  const ada = S.tokoh ? S.tokoh(t, S.dialog) : {}; for (const [n, q] of Object.entries(ada)) { if (!TOKOH[n]) throw new Error(`Shot ${S.no}: tokoh "${n}" belum ada di karakter.js`); const d = S.dialog.find((e) => e.siapa === n && t >= e.mulai && t < e.akhir - 0.05); TOKOH[n].atur(q, T, d ? 0.5 + 0.5 * Math.sin((t - d.mulai) * 21) * Math.sin((t - d.mulai) * 7.3 + 1) : 0, d ? halus(t, d.mulai, d.mulai + 0.25) * (1 - halus(t, d.akhir - 0.35, d.akhir - 0.05)) : 0); }
-  S.gerak?.(t, { dunia: D.bagian, tokoh: TOKOH, dialog: S.dialog }); if (tanpaRender) { kam.aspect = W / H; kam.updateProjectionMatrix(); return; } potret(x, 0, 0, W, H); if (S.gelap) { const gVal = Math.max(0, Math.min(1, S.gelap(t, S.dur))); if (gVal > 0.002) { x.fillStyle = `rgba(0,0,0,${gVal})`; x.fillRect(0, 0, W, H); } } const d = S.dialog.find((e) => t >= e.mulai && t < e.akhir + 0.1); if (d && !polos) subtitle(d, t, S.teks);
+  const T = Math.min(f, TOTAL - 1) / FPS, S = SHOT.find((s) => T < s.mulai + s.dur - 1e-6) || SHOT[SHOT.length - 1], t = T - S.mulai;
+  const { sub, lt } = bagianAktif(S, t);
+  const D = SET[sub.dunia]; if (!D) throw new Error(`Shot ${S.no}: dunia "${sub.dunia}" tidak ada. Pilihan: ${Object.keys(SET).join(', ')}`); sembunyi(); D.akar.visible = true; D.gerak?.(T, lt, sub);
+  // Atur tokoh dulu sebelum kameraPada agar dollyHP membaca posisi dunia HP yang sudah teranimasi!
+  const ada = sub.tokoh ? sub.tokoh(lt, S.dialog, t) : {};
+  for (const [n, q] of Object.entries(ada)) {
+    if (!TOKOH[n]) throw new Error(`Shot ${S.no}: tokoh "${n}" belum ada di karakter.js`);
+    const d = S.dialog.find((e) => e.siapa === n && t >= e.mulai && t < e.akhir - 0.03);
+    const bic = d ? amplopBicara(d.file, t - d.mulai) : 0;
+    const akt = d ? halus(t, d.mulai, d.mulai + 0.22) * (1 - halus(t, d.akhir - 0.28, d.akhir - 0.03)) : 0;
+    TOKOH[n].atur(q, T, bic, akt);
+  }
+  sub.gerak?.(lt, { dunia: D.bagian, tokoh: TOKOH, dialog: S.dialog, tGlobal: t });
+  const { dari, lihat, fov, miring, up } = kameraPada(sub, lt);
+  kam.up.set(...(up || [0, 1, 0])).normalize();
+  kam.position.set(...dari); kam.lookAt(...lihat); if (miring) kam.rotation.z += miring; kam.fov = fov;
+  terangi(cahaya(sub.cahaya || (D.cahaya || Object.keys(CAHAYA))[0], `Shot ${S.no}`), lihat, sub.titik);
+  if (tanpaRender) { kam.aspect = W / H; kam.updateProjectionMatrix(); return; }
+  potret(x, 0, 0, W, H);
+  if (S.gelap) { const gVal = Math.max(0, Math.min(1, S.gelap(t, S.dur))); if (gVal > 0.002) { x.fillStyle = `rgba(0,0,0,${gVal})`; x.fillRect(0, 0, W, H); } }
+  const uHP = faktorDollyHP(sub, lt);
+  const posTeks = uHP > 0.35 ? (S.teks ?? 0.875) : S.teks;
+  const d = S.dialog.find((e) => t >= e.mulai && t < e.akhir + 0.1); if (d && !polos) subtitle(d, t, posTeks);
 }
 function periksa() {
   const c = []; for (const s of SHOT) { const nm = `Shot ${s.no}${s.nama ? ` (${s.nama})` : ''}`; if (s.dur < 3) c.push(`${nm}: hanya ${s.dur.toFixed(1)} detik, penonton belum sempat membaca gambarnya.`); s.dialog.forEach((d, i) => { if (i && d.mulai < s.dialog[i - 1].akhir - 0.01) c.push(`${nm}: "${d.teks}" bertabrakan dengan dialog sebelumnya.`); if (d.siapa !== 'narator' && !TOKOH[d.siapa]) c.push(`${nm}: "${d.siapa}" berbicara tapi tidak ada di karakter.js.`); if (data[d.file]?.teks && data[d.file].teks !== d.teks) c.push(`${nm}: teks "${d.teks}" sudah berubah, tapi file suara ${d.file} masih kalimat lama ("${data[d.file].teks}").`); });
-    if (s.tokoh) { const diam = {}, lama = {}; for (let t = 0; t < s.dur; t += 0.1) for (const [n, q] of Object.entries(s.tokoh(t, s.dialog))) { if (q.tampil === false) continue; const v = s.dialog.some((d) => d.siapa === n && t >= d.mulai && t <= d.akhir) ? 'bicara' + t : JSON.stringify(q, (_, z) => typeof z === 'number' ? Math.round(z * 50) / 50 : z); if (!diam[n] || diam[n].v !== v) diam[n] = { v, t }; lama[n] = Math.max(lama[n] || 0, t - diam[n].t); } for (const [n, l] of Object.entries(lama)) if (l > 2.8) c.push(`${nm}: ${n} tidak bergerak ${l.toFixed(1)} detik. Beri satu reaksi kecil: menoleh, ganti ekspresi, atau ubah posisi tangan.`); }
-    const dekat = new Set(), balik = new Set(); for (const u of [0, 0.25, 0.5, 0.75, 0.99]) { const t = u * s.dur, a = s.tokoh ? s.tokoh(t, s.dialog) : {}, e = Object.entries(a).filter(([n, q]) => q.tampil !== false && TOKOH[n]); for (let i = 0; i < e.length; i++) for (let j = i + 1; j < e.length; j++) { const p = e[i][1].pos || [0, 0, 0], q = e[j][1].pos || [0, 0, 0]; if (Math.hypot(p[0] - q[0], p[2] - q[2]) < (TOKOH[e[i][0]].lebar + TOKOH[e[j][0]].lebar) * 0.4) dekat.add(`${e[i][0]} dan ${e[j][0]}`); }
-      const cam = kameraPada(s, t).dari; for (const d of s.dialog) if (t >= d.mulai && t <= d.akhir && a[d.siapa]) { const q = a[d.siapa], ar = ((q.arah || 0) + (q.toleh || 0)) * Math.PI / 180, p = q.pos || [0, 0, 0], v = [cam[0] - p[0], cam[2] - p[2]]; if ((Math.sin(ar) * v[0] + Math.cos(ar) * v[1]) / Math.hypot(...v) < 0.2) balik.add(d.siapa); } } if (dekat.size) c.push(`${nm}: ${[...dekat].join(', ')} terlalu dekat, kemungkinan saling menembus.`); if (balik.size) c.push(`${nm}: ${[...balik].join(', ')} berbicara tapi hampir membelakangi kamera.`); }
+    const diam = {}, lama = {}; for (let t = 0; t < s.dur; t += 0.1) { const { sub, lt } = bagianAktif(s, t); if (!sub.tokoh) continue; for (const [n, q] of Object.entries(sub.tokoh(lt, s.dialog, t))) { if (q.tampil === false) continue; const v = s.dialog.some((d) => d.siapa === n && t >= d.mulai && t <= d.akhir) ? 'bicara' + t : JSON.stringify(q, (_, z) => typeof z === 'number' ? Math.round(z * 50) / 50 : z); if (!diam[n] || diam[n].v !== v) diam[n] = { v, t }; lama[n] = Math.max(lama[n] || 0, t - diam[n].t); } } for (const [n, l] of Object.entries(lama)) if (l > 2.8) c.push(`${nm}: ${n} tidak bergerak ${l.toFixed(1)} detik. Beri satu reaksi kecil: menoleh, ganti ekspresi, atau ubah posisi tangan.`);
+    const dekat = new Set(), balik = new Set(); for (const u of [0, 0.25, 0.5, 0.75, 0.99]) { const t = u * s.dur, { sub, lt } = bagianAktif(s, t), a = sub.tokoh ? sub.tokoh(lt, s.dialog, t) : {}, e = Object.entries(a).filter(([n, q]) => q.tampil !== false && TOKOH[n]); for (let i = 0; i < e.length; i++) for (let j = i + 1; j < e.length; j++) { const p = e[i][1].pos || [0, 0, 0], q = e[j][1].pos || [0, 0, 0]; if (Math.hypot(p[0] - q[0], p[2] - q[2]) < (TOKOH[e[i][0]].lebar + TOKOH[e[j][0]].lebar) * 0.4) dekat.add(`${e[i][0]} dan ${e[j][0]}`); }
+      if (faktorDollyHP(sub, lt) > 0.35 || sub.kamera?.bidang === 'hp') continue;
+      const cam = kameraPada(sub, lt).dari; for (const d of s.dialog) if (t >= d.mulai && t <= d.akhir && a[d.siapa]) { const q = a[d.siapa], ar = ((q.arah || 0) + (q.toleh || 0)) * Math.PI / 180, p = q.pos || [0, 0, 0], v = [cam[0] - p[0], cam[2] - p[2]]; if ((Math.sin(ar) * v[0] + Math.cos(ar) * v[1]) / Math.hypot(...v) < 0.2) balik.add(d.siapa); } } if (dekat.size) c.push(`${nm}: ${[...dekat].join(', ')} terlalu dekat, kemungkinan saling menembus.`); if (balik.size) c.push(`${nm}: ${[...balik].join(', ')} berbicara tapi hampir membelakangi kamera.`); }
   const tampak = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; }, atasLayar = (n, p) => p.clone().setY(p.y + GAYA.tubuh.kepala[1] * TOKOH[n].skala / 2 + TOKOH[n].hias * 0.8).project(kam).y;
-  const ray = new THREE.Raycaster(), pt = new THREE.Vector3(), nd = new THREE.Vector3(); for (const s of SHOT) { const potong = new Set(), tutup = new Set(); for (const u of [0.12, 0.4, 0.65, 0.95]) { const t = u * s.dur; gambar(Math.round((s.mulai + t) * FPS), true, true); kam.updateMatrixWorld(); dunia.updateMatrixWorld(); const a = s.tokoh ? s.tokoh(t, s.dialog) : {}; for (const n of Object.keys(a)) { if (a[n].tampil === false || a[n].ayun > 0.1 || !TOKOH[n]) continue; TOKOH[n].kepala.getWorldPosition(pt); pt.y += GAYA.tubuh.kepala[1] * TOKOH[n].skala / 2; nd.copy(pt).project(kam); const r = GAYA.tubuh.kepala[0] * TOKOH[n].skala / 2 / (kam.position.distanceTo(pt) * Math.tan(kam.fov * Math.PI / 360) * W / H), bc = s.dialog.some((d) => d.siapa === n && t >= d.mulai && t <= d.akhir), penting = bc || s.kamera.fokus?.includes(n); if (nd.z > 1) { if (bc) potong.add(n); continue; } if (Math.abs(nd.x) + r > 1.02 && (penting || Math.abs(nd.x) - r < 0.95) || (penting && (nd.y < -0.95 || atasLayar(n, pt) > 1))) potong.add(n); else if (penting) { const lain = [SET[s.dunia].akar, ...Object.keys(a).filter((q) => q !== n && TOKOH[q] && a[q].tampil !== false).map((q) => TOKOH[q].akar)]; const kn = new THREE.Vector3().setFromMatrixColumn(kam.matrixWorld, 0), up = new THREE.Vector3(0, 1, 0), [lw, lh, ld] = GAYA.tubuh.kepala.map((q) => q * TOKOH[n].skala); let kena = 0; for (const [i, j] of [[0, 0], [-0.3, 0], [0.3, 0], [0, 0.3], [0, -0.3]]) { const q = pt.clone().addScaledVector(kn, i * lw).addScaledVector(up, j * lh); ray.set(kam.position, q.clone().sub(kam.position).normalize()); ray.far = q.distanceTo(kam.position) - ld * 0.8 - 0.05; if (ray.intersectObjects(lain, true).some((e) => tampak(e.object) && !e.object.material.transparent)) kena++; } if (kena >= 2) tutup.add(n); } } }
+  const ray = new THREE.Raycaster(), pt = new THREE.Vector3(), nd = new THREE.Vector3(); for (const s of SHOT) { const potong = new Set(), tutup = new Set(); for (const u of [0.12, 0.4, 0.65, 0.95]) { const t = u * s.dur, { sub, lt } = bagianAktif(s, t); if (faktorDollyHP(sub, lt) > 0.35 || sub.kamera?.bidang === 'hp') continue; gambar(Math.round((s.mulai + t) * FPS), true, true); kam.updateMatrixWorld(); dunia.updateMatrixWorld(); const a = sub.tokoh ? sub.tokoh(lt, s.dialog, t) : {}; for (const n of Object.keys(a)) { if (a[n].tampil === false || a[n].ayun > 0.1 || !TOKOH[n]) continue; TOKOH[n].kepala.getWorldPosition(pt); pt.y += GAYA.tubuh.kepala[1] * TOKOH[n].skala / 2; nd.copy(pt).project(kam); const r = GAYA.tubuh.kepala[0] * TOKOH[n].skala / 2 / (kam.position.distanceTo(pt) * Math.tan(kam.fov * Math.PI / 360) * W / H), bc = s.dialog.some((d) => d.siapa === n && t >= d.mulai && t <= d.akhir), penting = bc || sub.kamera.fokus?.includes(n); if (nd.z > 1) { if (bc) potong.add(n); continue; } if (Math.abs(nd.x) + r > 1.02 && (penting || Math.abs(nd.x) - r < 0.95) || (penting && (nd.y < -0.95 || atasLayar(n, pt) > 1))) potong.add(n); else if (penting) { const lain = [SET[sub.dunia].akar, ...Object.keys(a).filter((q) => q !== n && TOKOH[q] && a[q].tampil !== false).map((q) => TOKOH[q].akar)]; const kn = new THREE.Vector3().setFromMatrixColumn(kam.matrixWorld, 0), up = new THREE.Vector3(0, 1, 0), [lw, lh, ld] = GAYA.tubuh.kepala.map((q) => q * TOKOH[n].skala); let kena = 0; for (const [i, j] of [[0, 0], [-0.3, 0], [0.3, 0], [0, 0.3], [0, -0.3]]) { const q = pt.clone().addScaledVector(kn, i * lw).addScaledVector(up, j * lh); ray.set(kam.position, q.clone().sub(kam.position).normalize()); ray.far = q.distanceTo(kam.position) - ld * 0.8 - 0.05; if (ray.intersectObjects(lain, true).some((e) => tampak(e.object) && !e.object.material.transparent)) kena++; } if (kena >= 2) tutup.add(n); } } }
     const nm = `Shot ${s.no}${s.nama ? ` (${s.nama})` : ''}`; if (potong.size) c.push(`${nm}: kepala ${[...potong].join(', ')} terpotong tepi layar. Pakai kamera fokus, atau dekatkan tokohnya.`); if (tutup.size) c.push(`${nm}: wajah ${[...tutup].join(', ')} tertutup benda atau tokoh lain. Ubah sudut kamera atau posisi.`); }
   const bs = SHOT.flatMap((s) => s.dialog).filter((d) => !d.ada).length; if (bs) c.push(`${bs} kalimat belum punya suara (waktunya masih perkiraan).`); return { detik: TOTAL / FPS, shot: SHOT.length, catatan: c };
 }

@@ -1268,9 +1268,7 @@ export const KARAKTER = {
     celana: { gaya: 'chino', warna: '#2c313b', aksen: '#8c6d4e' },
     sepatu: 'sneaker',
     aksesoris: [{ gaya: 'jamTangan', warna: '#3a2d24', aksen: '#f4efe6' }],
-    tambahanKhusus: (ctx) => ({
-      hp: pasangHP(ctx),
-    }),
+    tambahanKhusus: (ctx) => pasangHP(ctx),
   }),
 
   cindy: buatKarakter({
@@ -1285,9 +1283,7 @@ export const KARAKTER = {
       { gaya: 'jepit', warna: '#e5c998' },
       { gaya: 'tasSelempang', warna: '#c48d68', aksen: '#e8b86d' },
     ],
-    tambahanKhusus: (ctx) => ({
-      hp: pasangHP(ctx),
-    }),
+    tambahanKhusus: (ctx) => pasangHP(ctx),
   }),
 
   temanFeil: buatKarakter({
@@ -1401,16 +1397,167 @@ function pasangPenghitungLangkah({ THREE, kepala, ukuran, kelompok }, teksAwal, 
   return { wadah, atur };
 }
 
-// HP kecil di tangan kanan (tersembunyi default, dinyalakan saat adegan telepon)
-function pasangHP({ genggamKanan, kelompok, pasang }) {
+// HP realistis seukuran aset asli dengan layar CanvasTexture 256x512 dinamis (layarHP.atur(nama, status, pesanArray))
+function pasangHP({ THREE, genggamKanan, kelompok, pasang }) {
   const hp = kelompok();
-  hp.position.set(0, 0.02, 0.05);
-  hp.rotation.set(0.2, 0, 0);
+  // Posisi pas di depan ujung jari kanan (tidak tembus telapak/jari) & tegak miring 30° menghadap depan-atas saat pose 'pegang'
+  hp.position.set(0.012, -0.028, 0.044);
+  hp.rotation.set(1.22, 0.06, 0);
   genggamKanan.add(hp);
-  pasang(hp, [0.068, 0.128, 0.016], '#262b38', [0, 0, 0], { bentuk: 'balok', sudut: 0.2 });
-  pasang(hp, [0.054, 0.104, 0.018], '#bde4ff', [0, 0, 0.004], { bentuk: 'balok', sudut: 0.1, sinar: true, garis: false });
+
+  // Bodi HP tetap seukuran aset asli [0.068, 0.128, 0.016] — bukan panel raksasa!
+  pasang(hp, [0.068, 0.128, 0.016], '#262b38', [0, 0, 0], { bentuk: 'balok', sudut: 0.18 });
+  // Punggung kamera mungil (opsional bila dilihat dari belakang)
+  pasang(hp, [0.022, 0.022, 0.004], '#181c24', [-0.014, 0.042, -0.009], { bentuk: 'balok', sudut: 0.25, garis: false });
+
+  // Layar CanvasTexture 256x512 (super tajam di 1080x1920 saat dolly close-up!)
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+
+  let kunciTerakhir = '';
+  function gambarHati(x0, y0, sz) {
+    ctx.save();
+    ctx.fillStyle = '#ff5a79';
+    ctx.beginPath();
+    ctx.moveTo(x0, y0 + sz * 0.35);
+    ctx.bezierCurveTo(x0 - sz * 0.75, y0 - sz * 0.25, x0 - sz * 0.55, y0 - sz * 0.85, x0, y0 - sz * 0.30);
+    ctx.bezierCurveTo(x0 + sz * 0.55, y0 - sz * 0.85, x0 + sz * 0.75, y0 - sz * 0.25, x0, y0 + sz * 0.35);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function atur(nama = '', status = 'online', pesan = [], opsi = {}) {
+    const k = JSON.stringify([nama, status, pesan, opsi]);
+    if (k === kunciTerakhir) return;
+    kunciTerakhir = k;
+    const w = c.width, h = c.height;
+
+    if (opsi.redup) {
+      // Layar redup/lock screen (mis. Shot 30 malam tenang di taman)
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#141d2b'); g.addColorStop(1, '#24344c');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.font = '700 44px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(opsi.jamLayar || '21:15', w / 2, h * 0.32);
+      tex.needsUpdate = true;
+      return;
+    }
+
+    // Latar belakang chat hangat
+    ctx.fillStyle = '#ece5dd';
+    ctx.fillRect(0, 0, w, h);
+
+    // Status bar tipis atas
+    ctx.fillStyle = '#1f4944';
+    ctx.fillRect(0, 0, w, 24);
+    ctx.fillStyle = '#e6f5f2';
+    ctx.font = '700 13px Arial, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(opsi.jamBar || (pesan[pesan.length - 1]?.jam?.slice(0, 5) || '20:14'), 12, 13);
+    ctx.textAlign = 'right';
+    ctx.fillText('4G  94%', w - 12, 13);
+
+    // Header kontak
+    ctx.fillStyle = '#295e58';
+    ctx.fillRect(0, 24, w, 64);
+    // Avatar lingkaran
+    const punyaHati = nama.includes('❤') || nama.includes('♥');
+    const namaBersih = nama.replace(/[❤️♥\uFE0F]/g, '').trim();
+    ctx.fillStyle = punyaHati ? '#f5b7c2' : '#e8b86d';
+    ctx.beginPath(); ctx.arc(32, 56, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#262b38';
+    ctx.font = '900 20px Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((namaBersih || 'C')[0].toUpperCase(), 32, 57);
+
+    // Nama kontak + ikon hati vektor tajam (jika sudah jadian!)
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 21px Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(namaBersih || 'Chat', 62, 46);
+    if (punyaHati) {
+      const tw = ctx.measureText(namaBersih || 'Chat').width;
+      gambarHati(62 + tw + 14, 48, 12);
+    }
+    ctx.fillStyle = status.includes('mengetik') ? '#a7f3d0' : '#cbe8e2';
+    ctx.font = '600 14px Arial, sans-serif';
+    ctx.fillText(status || 'online', 62, 70);
+
+    // Gelembung chat (terbaca super jelas saat close-up!)
+    let y = 104;
+    for (const p of pesan) {
+      const baris = Array.isArray(p.teks) ? p.teks : [String(p.teks || '')];
+      ctx.font = '700 17px Arial, sans-serif';
+      const maxT = Math.max(70, ...baris.map((b) => ctx.measureText(b).width));
+      const bw = Math.min(w - 28, Math.max(96, maxT + 26));
+      const bh = baris.length * 23 + 30;
+      const isKanan = p.dari === 'kanan';
+      const bx = isKanan ? w - bw - 10 : 10;
+
+      // Bayangan gelembung halus
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.beginPath(); ctx.roundRect(bx + 1, y + 2, bw, bh, 12); ctx.fill();
+
+      // Isi gelembung
+      ctx.fillStyle = isKanan ? '#d8f6c5' : '#ffffff';
+      ctx.beginPath(); ctx.roundRect(bx, y, bw, bh, 12); ctx.fill();
+      ctx.strokeStyle = isKanan ? '#b6de9e' : '#dcd5cc';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Teks baris per baris
+      ctx.fillStyle = '#1d232b';
+      ctx.font = '700 17px Arial, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      baris.forEach((b, idx) => {
+        ctx.fillText(b, bx + 12, y + 10 + idx * 23);
+      });
+
+      // Jam & centang terkirim (biru halus jika ✓✓)
+      if (p.jam) {
+        const adaCentang = p.jam.includes('✓');
+        ctx.font = '700 12px Arial, sans-serif';
+        ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+        ctx.fillStyle = adaCentang ? '#2d82c4' : '#73828c';
+        ctx.fillText(p.jam, bx + bw - 10, y + bh - 6);
+      }
+      y += bh + 12;
+    }
+
+    // Kolom ketik bawah
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.roundRect(10, h - 48, w - 58, 36, 18); ctx.fill();
+    ctx.strokeStyle = '#d4cdc3'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = status.includes('mengetik') ? '#2c3e50' : '#8d969f';
+    ctx.font = '600 14px Arial, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(status.includes('mengetik') ? 'Mengetik...' : 'Ketik pesan...', 24, h - 30);
+
+    // Tombol kirim bundar hijau
+    ctx.fillStyle = '#295e58';
+    ctx.beginPath(); ctx.arc(w - 26, h - 30, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(w - 31, h - 36); ctx.lineTo(w - 19, h - 30); ctx.lineTo(w - 31, h - 24);
+    ctx.closePath(); ctx.fill();
+
+    tex.needsUpdate = true;
+  }
+
+  atur('', 'online', []);
+  const layarMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.056, 0.108),
+    new THREE.MeshBasicMaterial({ map: tex, side: THREE.FrontSide })
+  );
+  layarMesh.position.set(0, 0, 0.0088);
+  hp.add(layarMesh);
+
   hp.visible = false;
-  return hp;
+  return { hp, layarHP: { atur, mesh: layarMesh } };
 }
 
 // Helm hijau khas tukang ojek Indonesia
